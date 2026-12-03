@@ -8,8 +8,8 @@
     {
       "name": "frontend",
       "source": "./plugins/frontend",
-      "description": "Production-grade frontend skills: design, design-system sync, stack setup and quality gates.",
-      "version": "0.2.0",
+      "description": "Production-grade frontend skills: design, design-system sync, stack setup, quality gates and workflow enforcement.",
+      "version": "0.3.0",
       "category": "development"
     }
   ]

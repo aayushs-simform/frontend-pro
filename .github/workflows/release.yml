@@ -24,7 +24,9 @@ jobs:
         run: node scripts/check-plugin.mjs --tag "${GITHUB_REF_NAME}"
 
       - name: Script tests
-        run: node scripts/test-scripts.mjs
+        run: |
+          node scripts/test-scripts.mjs
+          node scripts/test-guard.mjs
 
       - name: Extract release notes from CHANGELOG.md
         run: |

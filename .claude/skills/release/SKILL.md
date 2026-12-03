@@ -14,7 +14,7 @@ Cuts a release of the `frontend` plugin. Read `CLAUDE.md` first (versioning tabl
 git status --short            # must be clean
 git rev-parse --abbrev-ref HEAD   # must be main
 git fetch origin --tags && git status -sb   # not behind origin/main
-node scripts/check-plugin.mjs && node scripts/test-scripts.mjs
+node scripts/check-plugin.mjs && node scripts/test-scripts.mjs && node scripts/test-guard.mjs
 ```
 
 Stop and report if the tree is dirty, the branch is not `main`, it is behind the remote, or a check fails.
@@ -32,7 +32,7 @@ Stop and report if the tree is dirty, the branch is not `main`, it is behind the
 1. Make sure `CHANGELOG.md` has entries under `## [Unreleased]` grouped as Added, Changed, Fixed, Removed (Keep a Changelog). If it is empty, draft entries from the commits (user-facing wording, no commit hashes, no attribution lines) and ask the user to approve them.
 2. Preview: `node scripts/bump-version.mjs <level|x.y.z> --dry-run`.
 3. Apply: `node scripts/bump-version.mjs <level|x.y.z>`. It updates `plugin.json`, `marketplace.json`, the README badge and the changelog (heading, date, compare links).
-4. Verify: `node scripts/check-plugin.mjs && node scripts/test-scripts.mjs && claude plugin validate plugins/frontend && claude plugin validate .` and show the `git diff --stat`.
+4. Verify: `node scripts/check-plugin.mjs && node scripts/test-scripts.mjs && node scripts/test-guard.mjs && claude plugin validate plugins/frontend && claude plugin validate .` and show the `git diff --stat`.
 
 ## 4. Commit and tag (local)
 

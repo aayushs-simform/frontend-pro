@@ -60,7 +60,7 @@ Propose the set, then add only what the user approves, matching the project's st
 2. **Accessibility:** `jest-axe`/`vitest-axe` in component tests; `@axe-core/playwright` on key routes; ESLint `jsx-a11y` (or Vue equivalent) as errors.
 3. **Performance:** Lighthouse CI (`@lhci/cli`) with an `lighthouserc.json` of budgets and assertions on a preview build; `size-limit` or an analyzer budget for JS per route; `web-vitals` reporting in the app.
 4. **Security:** security headers set at the host, `pnpm audit` and Renovate/Dependabot, secret scanning (gitleaks) in CI, a CSP in report-only first if the app has inline scripts.
-5. **Design system:** if `design-system/` exists, `ds:check` and `ds:validate` in CI.
+5. **Design system and project rules:** if `design-system/` exists, `ds:check` and `ds:validate` in CI; if `.frontend/decisions.json` exists, `node scripts/guard.mjs --all` in CI (installed by `frontend-workflow`; if it is missing, offer that skill rather than reimplementing it).
 6. **Monitoring:** Sentry (or equivalent) with source maps and release tagging; error boundary reporting; web-vitals dashboard.
 7. **PR template** with the checklist from [references/testing-and-release.md](references/testing-and-release.md).
 

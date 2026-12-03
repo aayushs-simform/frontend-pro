@@ -23,6 +23,7 @@ To try your changes: `claude --plugin-dir ./plugins/frontend`, then run the skil
    ```bash
    node scripts/check-plugin.mjs
    node scripts/test-scripts.mjs
+   node scripts/test-guard.mjs
    claude plugin validate plugins/frontend && claude plugin validate .
    ```
 4. **If you changed anything under `plugins/`, bump the version and add a changelog entry** (see below). CI fails otherwise.

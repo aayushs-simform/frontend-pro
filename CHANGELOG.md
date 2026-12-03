@@ -4,6 +4,20 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- New skill `frontend-workflow`: records a project's decisions in `.frontend/decisions.json` (framework, architecture pattern or hybrid, state tools, forbidden libraries, design-system rules) and installs enforcement: guard script, `CLAUDE.md` block, project settings that prompt teammates to install the plugin, git hook, CI step, PR template and optional ESLint boundaries.
+- `guard.mjs`: dependency-free checker for architecture boundaries (feature-based, Atomic Design, Feature-Sliced Design, domain modules, hybrids), forbidden libraries, raw colors, inline style colors, default Tailwind palette classes that are not design-system tokens, arbitrary values, accessibility heuristics and Tailwind drift, with line and file suppression and a baseline for legacy code.
+- Plugin hooks (active only in projects with a decisions file): session briefing, protection of generated files, per-edit checks, automatic Tailwind re-sync when `tokens.json` changes, and a stop check that refuses to finish with rule violations in changed files.
+
+### Changed
+- `frontend-stack-setup` now ends by running `frontend-workflow`, so a new stack is enforced from the start.
+- `frontend-design` reads and follows `.frontend/decisions.json` and runs the guard before finishing.
+- `design-system-sync` records the design system paths in the decisions file and uses the guard for drift and token checks.
+- `frontend-quality-gates` adds the guard to the CI gates when decisions exist.
+- `validate-ds.mjs` reports contrast checks it skipped (tokens the design system does not define) as one summary warning instead of one line per pair.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
@@ -20,5 +34,6 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 ### Added
 - Initial release with four skills: `frontend-design`, `design-system-sync`, `frontend-stack-setup` and `frontend-quality-gates`.
 
-[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/aayushs-simform/frontend-pro/releases/tag/v0.2.0
