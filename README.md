@@ -1,6 +1,6 @@
 <div align="center">
 
-# Frontend Pro
+<img src="docs/images/banner.svg" alt="Frontend Pro: tokens.json becomes a Tailwind theme and shadcn/ui components. A Claude Code plugin with production-grade frontend skills." width="100%">
 
 **Production-grade frontend skills for Claude Code.**
 Design screens, keep a design system in sync with Tailwind, set up the stack, and gate releases, each skill starting with the right questions.
@@ -27,6 +27,13 @@ Frontend Pro is a Claude Code plugin that packages the practices of a senior fro
 | Implement the design system as real components (shadcn/ui, shadcn-vue) | [`design-system-components`](#design-system-components) |
 | Check production readiness and add CI gates | [`frontend-quality-gates`](#frontend-quality-gates) |
 | Record the project's decisions and enforce them on every later change | [`frontend-workflow`](#frontend-workflow) and the [hooks](#enforcement-hooks) |
+
+### What a new project looks like
+
+<p align="center">
+  <img src="docs/images/showcase-light-dark.png" alt="A component showcase page in two themes side by side: the left half is the light theme with buttons and form controls, the right half is the dark theme with a task table and feedback messages. All components use one blue brand color and the Inter font." width="720">
+</p>
+<p align="center"><sub>The showcase of a project set up with the plugin's defaults and no design file: shadcn/ui components themed from the generated design tokens. Left: light theme. Right: dark theme.</sub></p>
 
 ### Principles
 
