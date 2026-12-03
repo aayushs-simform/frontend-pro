@@ -21,6 +21,7 @@ Add at the end of the project's `CLAUDE.md` (create the file if missing). Regene
 1. Screens, components and forms: use the `frontend-design` skill (it reads the decisions first).
 2. Token, component or guideline changes: use the `design-system-sync` skill (changes the Claude artifact, the local mirror and Tailwind together).
 3. Changing architecture, state tools or these rules: use the `frontend-workflow` skill; update the decisions first, then the code.
+3b. Design first: any UI or design task is designed in Claude Design (mobile, tablet and desktop views, every state), previewed, and approved by the user before code. The design is stored in `design/<slug>/` (manifest plus the artifact's `project/` files) and checked with `node scripts/design.mjs validate`. Never write code in a design's scope before `design.mjs approve` has recorded the user's approval; never edit the approval record by hand. A change to the design needs approval again.
 4. Before finishing any change run `node scripts/guard.mjs` (checks changed files) and the project's typecheck, lint, tests and build. Do not finish with guard errors.
 5. A deliberate exception needs a `guard-ignore` comment with the reason and a mention in the PR. Repeated exceptions mean the decision should change.
 <!-- frontend-pro:end -->
@@ -35,7 +36,7 @@ Add at the end of the project's `CLAUDE.md` (create the file if missing). Regene
   },
   "enabledPlugins": { "frontend@frontend-pro": true },
   "permissions": {
-    "allow": ["Bash(node scripts/guard.mjs:*)", "Bash(node scripts/sync-tokens.mjs:*)", "Bash(node scripts/validate-ds.mjs:*)"]
+    "allow": ["Bash(node scripts/guard.mjs:*)", "Bash(node scripts/design.mjs:*)", "Bash(node scripts/sync-tokens.mjs:*)", "Bash(node scripts/validate-ds.mjs:*)"]
   }
 }
 ```
@@ -67,6 +68,8 @@ Or with `lint-staged`, add a task: `"*.{ts,tsx,js,jsx,vue,css}": "node scripts/g
 ```yaml
       - name: Frontend rules (guard)
         run: node scripts/guard.mjs --all
+      - name: Designs valid and approved
+        run: node scripts/design.mjs validate --all
       - name: Design system in sync
         run: |
           node scripts/sync-tokens.mjs --check
@@ -78,6 +81,7 @@ Add this to the existing verify job after install and before build. Use `--basel
 ## 6. Pull request template additions
 
 ```markdown
+- [ ] UI changes: link to the approved Claude Design preview and `design/<slug>` (mobile, tablet, desktop, states); `node scripts/design.mjs validate --all` passes
 - [ ] `node scripts/guard.mjs --all` passes (no new violations or `guard-ignore` without a reason)
 - [ ] Follows the architecture and state decisions in `.frontend/decisions.json`
 - [ ] Uses design-system tokens and components; no raw colors, default palette classes or hand-edited generated files

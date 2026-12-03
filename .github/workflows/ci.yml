@@ -36,6 +36,7 @@ jobs:
         run: |
           node scripts/test-scripts.mjs
           node scripts/test-guard.mjs
+          node scripts/test-design.mjs
 
       - name: Commit messages follow Conventional Commits
         if: github.event_name == 'pull_request'

@@ -6,7 +6,7 @@
 Design screens, keep a design system in sync with Tailwind, set up the stack, and gate releases, each skill starting with the right questions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.6.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6b4fd3.svg)
 
 [Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Releases](#versioning-and-releases) · [Contributing](#contributing)
@@ -163,6 +163,7 @@ Turns the decisions made during setup into enforcement. It records `.frontend/de
 | Plugin hooks | Briefs Claude on the decisions every session, blocks edits to generated files, checks each edit, re-syncs Tailwind when tokens change, and refuses to finish while changed files break the rules |
 | Project `CLAUDE.md` block and `.claude/settings.json` | The required workflow in words, and a prompt for teammates to install this plugin |
 | `scripts/guard.mjs` | Architecture boundaries for the chosen pattern, forbidden libraries, raw colors and non-token Tailwind classes, accessibility heuristics, Tailwind drift; works without Claude |
+| `scripts/design.mjs` | Design validation and approval records for `design/<slug>/` |
 | Git hook, CI job, PR template | Blocks violating commits and merges |
 | Optional ESLint boundaries or Steiger | The same architecture rules at typing time |
 
@@ -170,12 +171,18 @@ Legacy code is handled with a baseline: only new violations fail. Changing a dec
 
 > "Lock in our architecture and state decisions so future changes follow them."
 
+## Design first
+
+Every design task is created and previewed in Claude Design before code. For each screen the design has mobile, tablet and desktop views and its loading, empty and error states. The skill shares the preview link and stops until you approve. The design is then stored in the repo (`design/<slug>/`), validated by `scripts/design.mjs`, and the approval is recorded with your words and a hash of the files. Hooks block code for that screen until the approval exists and again if the design changes. Set `design.required` in `.frontend/decisions.json` to require a design for all UI code.
+
 ## Enforcement hooks
 
 The plugin ships hooks that activate only in projects that have a `.frontend/decisions.json`:
 
 | Event | Behavior |
 | --- | --- |
+| Design files edited, artifact published | Validates the design (responsive views, states, design-system colors and fonts, contrast, accessibility), drops a stale approval, and flags the repo copy when the Claude Design artifact changed |
+| Before code in a design's scope | Blocks it until the user has approved the design, and again after any later change to it |
 | Session start | Injects the project's decisions and the required workflow; in an ungoverned frontend project, offers to run `frontend-workflow` |
 | Before an edit | Blocks hand-edits to generated files (the Tailwind theme, design-system exports) |
 | After an edit | Checks the file against the decisions and returns violations to Claude to fix; regenerates Tailwind when `tokens.json` was edited |

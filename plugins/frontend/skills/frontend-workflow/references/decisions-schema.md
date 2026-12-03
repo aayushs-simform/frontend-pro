@@ -21,6 +21,7 @@ The committed record of the project's frontend decisions. The guard script and t
     "flows": "none"
   },
   "forbiddenImports": ["redux", "@reduxjs/toolkit", "mobx", "swr"],
+  "design": { "required": true, "paths": ["src/features", "src/app"], "breakpoints": ["mobile", "tablet", "desktop"] },
   "ui": { "kit": { "path": "src/components/ui", "library": "shadcn", "framework": "react" } },
   "styling": {
     "tailwind": true,
@@ -48,6 +49,7 @@ The committed record of the project's frontend decisions. The guard script and t
 | `architecture.appDirs` | Top-level dirs allowed to import anything (routing and composition). |
 | `architecture.alias` | Import alias to path, so `@/features/a` resolves. Default `@/` to `<srcDir>/`. |
 | `state` | The chosen tool per state category; used for the briefing and docs. |
+| `design` | Design-first workflow. `required` (default false): UI code (`.tsx .jsx .vue .svelte .css .scss .html` under `srcDir`, not tests, stories or the kit folder) is blocked unless a design in `design/<slug>/` covers its path (or the design step was waived). `paths` limits that to folders. `breakpoints` (default mobile, tablet, desktop) are the views every screen must have. Designs are checked and approvals enforced whenever `design/*/manifest.json` exists, even when `required` is false. See the frontend-design skill. |
 | `ui.kit` | Where the design system's component library lives: `path` (the shadcn `ui` alias folder), `library` (`shadcn` or `shadcn-vue`, default `shadcn`) and `framework`. Enables `kit-component` (native `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<dialog>` in app code should use the library's Button, Input, Select, Textarea, Table, Dialog), `kit-bridge` (the generated shadcn theme must match `tokens.json`) and `kit-tokens` (the design system must keep the tokens the theme needs). Files inside `path` are upstream generated code and are exempt from the design-token and accessibility rules. Omit when there is no component library. |
 | `forbiddenImports` | Packages that must not be imported (an exact name or a prefix before `/`). Derive from the state choices. |
 | `styling.tailwind` | Whether Tailwind class checks apply. |

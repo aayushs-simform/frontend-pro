@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Design and build production-grade UI screens and components: interview for the brief, work inside the project's design system, then deliver every state (loading, empty, error, long content), responsive layouts and accessible markup. Use when asked to design, build, redesign or polish a page, screen, flow, form, dashboard or component, or to turn a Figma frame or mockup into code. Not for changing the design system's tokens (use design-system-sync) or scaffolding a project (use frontend-stack-setup).
+description: Design and build production-grade UI screens and components, design first: interview for the brief, create and preview the design in Claude Design (mobile, tablet and desktop views, every state), keep it in the repo, validate it, get the user's approval, and only then implement it with accessible, responsive code. Use when asked to design, build, redesign or polish a page, screen, flow, form, dashboard or component, or to turn a Figma frame or mockup into code. Not for changing the design system's tokens (use design-system-sync) or scaffolding a project (use frontend-stack-setup).
 ---
 
 # Frontend design
@@ -35,6 +35,20 @@ Restate the brief and acceptance checks, and get a yes before building. If the u
 
 **No design system and no reference?** Ask at most three visual questions, each with a default: tone (calm and clean by default; or bold, playful, serious), density (comfortable by default; or compact), and whether a brand color exists (default: a neutral blue). Build with Tailwind defaults and keep colors, radius and spacing consistent through a few named values; then offer `design-system-sync` to turn them into a real design system.
 
+## 2b. Design first, in Claude Design (mandatory)
+
+No design or UI task goes straight to code. Once the brief is agreed:
+
+1. **Create the design in Claude Design**, organised: one page (tab) per audience or unrelated area (admin and customer personas, or an unrelated feature, are never combined on one page), screens of one flow together in rows. Responsive views: for every screen, a mobile (390), tablet (820) and desktop (1440) artboard, plus an artboard for each state in the brief (loading, empty, error, long content). Use the design system's tokens and components only.
+2. **Preview**: publish it and give the user the link.
+3. **Stop and ask for approval** (`AskUserQuestion`). Write no implementation code until they say yes. If they ask for changes, edit, republish, ask again.
+4. **Keep it in the repo**: `design/<slug>/manifest.json` and `design/<slug>/project/` (the artifact's files), with `node scripts/design.mjs init`, then validate with `node scripts/design.mjs validate <slug>`. Only then record the approval with `design.mjs approve`, quoting the user.
+5. Then implement (steps 3 to 6 below), matching the approved design at each breakpoint and in each state.
+
+The plugin's hooks validate the design after every create or edit, block code in the design's `scope` until the approval is recorded (and again after any later change), and, when the project sets `design.required`, block UI code that no design covers. If the user explicitly says to skip the design, record it with `design.mjs waive`. The full procedure, naming rules and checks are in [references/design-first.md](references/design-first.md); read it before creating the first design.
+
+The design steps below (3 and following) describe both the design you create here and the code you build from it.
+
 ## 3. Design decisions, in this order
 
 1. **Structure first.** Page purpose, content hierarchy and the primary action. Decide the layout pattern (list, detail, form, dashboard, wizard, empty state) using the design system's layout guidance.
@@ -51,7 +65,7 @@ Anti-patterns to avoid unless the design system says otherwise: purple-blue grad
 
 ## 4. Build to production standards
 
-Every screen ships with all of these (see [references/ui-checklist.md](references/ui-checklist.md)):
+Only after the design is approved (step 2b). Build what was approved; if something must differ, update the design and get approval again rather than drifting. Every screen ships with all of these (see [references/ui-checklist.md](references/ui-checklist.md)):
 
 - **States:** loading (skeleton matching layout, not a spinner over a blank page), empty (explains and offers the next action), error (recoverable, with retry), partial/stale data, offline, forbidden, long text (truncate or wrap deliberately), many items (pagination or virtualization).
 - **Forms:** visible labels, inline validation on blur and on submit, error summary for long forms, disabled states explained, submit in-flight state, prevent double submit, preserve input on error, autocomplete attributes, correct input types and `inputmode`.
@@ -66,6 +80,7 @@ Every screen ships with all of these (see [references/ui-checklist.md](reference
 
 Run what the project provides: type check, lint, unit/component tests, build, and `node scripts/guard.mjs` when the project has it (it checks architecture boundaries, forbidden libraries and design-token use in the files you changed; fix every error rather than suppressing it). Then check the UI itself:
 
+- Compare it with the approved design artboards (mobile, tablet, desktop, and each state) and report any difference.
 - Open it (dev server or preview) and look at it at 375px, 768px and desktop widths, with long and empty content, keyboard-only, and with the browser zoomed to 200%.
 - Run an accessibility check (axe or the project's tooling) and fix findings.
 - Check the states list item by item; say which were exercised and which were not.
@@ -75,4 +90,4 @@ Hand off to `frontend-quality-gates` for a full pre-release review of accessibil
 
 ## 6. Report
 
-State what was built (files), which design-system tokens and components were used, what was missing and proposed for the system, assumptions made, what was verified and how, and what was not verified.
+State the design (preview link, `design/<slug>`, approval) and what was built (files), which design-system tokens and components were used, what was missing and proposed for the system, assumptions made, what was verified and how, and what was not verified.

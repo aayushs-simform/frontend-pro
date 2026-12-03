@@ -13,13 +13,13 @@ plugins/frontend/
   README.md  LICENSE
   hooks/                            hooks.json + frontend-hook.mjs (session briefing, generated-file protection, per-edit and stop checks)
   skills/
-    frontend-design/                SKILL.md, references/
+    frontend-design/                SKILL.md, scripts/design.mjs, references/ (design-first loop)
     design-system-sync/             SKILL.md, scripts/ (generate-tokens, install-starter, sync-tokens, validate-ds), assets/ (starter components, README template), references/
     frontend-stack-setup/           SKILL.md, references/
     design-system-components/       SKILL.md, scripts/shadcn-bridge.mjs, references/ (shadcn/ui and shadcn-vue setup, theme mapping, dark mode, showcase)
     frontend-quality-gates/         SKILL.md, references/
     frontend-workflow/              SKILL.md, scripts/guard.mjs, references/ (records decisions, installs enforcement)
-scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs, test-guard.mjs, test-shadcn.mjs
+scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs, test-guard.mjs, test-design.mjs, test-shadcn.mjs
 tests/fixtures/                     sample design-system tokens used by test-scripts.mjs
 .github/                            CI, release workflow, templates, dependabot
 .githooks/                          commit-msg, pre-commit (enable with the command below)
@@ -34,13 +34,14 @@ node scripts/check-plugin.mjs              # manifests, versions agree, skill fr
 node scripts/check-plugin.mjs --base origin/main   # also fails if plugins/ changed without a version bump
 node scripts/test-scripts.mjs              # runs the design-system scripts against tests/fixtures
 node scripts/test-shadcn.mjs react vue next # real shadcn CLIs end to end (needs network, minutes); CI runs it as a separate job
+node scripts/test-design.mjs               # tests design.mjs (validator, approval) and the design hooks
 node scripts/test-guard.mjs                # tests guard.mjs (every architecture pattern, design-token rules, baseline) and the hooks
 claude plugin validate plugins/frontend    # official manifest validation
 claude plugin validate .                   # marketplace validation
 node scripts/bump-version.mjs patch|minor|major    # bump every place the version lives (see Versioning)
 ```
 
-Run `check-plugin`, `test-scripts` and `test-guard` before every commit that touches `plugins/` or `scripts/`. Do not claim a change works without running them.
+Run `check-plugin`, `test-scripts`, `test-guard` and `test-design` before every commit that touches `plugins/` or `scripts/`. Do not claim a change works without running them.
 
 ## Authoring rules for skills
 
