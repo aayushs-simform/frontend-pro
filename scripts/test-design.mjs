@@ -21,7 +21,7 @@ const eq = (a, b, m) => { if (a !== b) throw new Error(`${m ?? 'expected'}: got 
 const URL_ = 'https://claude.ai/artifact/abc123XYZ';
 const board = (inner, w = 390) => `<x-dc data-props='{"$preview":{"width":${w}}}'><helmet><style>body{font-family:"Inter",system-ui,sans-serif}</style></helmet><main style="background:#ffffff;color:#21262e;padding:16px"><h1 style="font-family:Outfit">Entries</h1>${inner}</main></x-dc>\n`;
 const GOOD = '<button style="height:44px;background:#2d1d9d;color:#ffffff">Add entry</button><label for="q">Search</label><input id="q" type="search">';
-const canvas = (names) => JSON.stringify({ v: 3, boards: Object.fromEntries(names.map((n) => [n, { x: 0, y: 0, w: n.includes('.mobile') ? 390 : n.includes('.tablet') ? 820 : 1440, h: 800 }])), order: names });
+const canvas = (names, extra = {}, pageOf = () => undefined) => { let x = 0; return JSON.stringify({ v: 3, boards: Object.fromEntries(names.map((n) => { const w = n.includes('.mobile') ? 390 : n.includes('.tablet') ? 820 : 1440; const b = { x, y: 0, w, h: 800, ...(pageOf(n) ? { page: pageOf(n) } : {}) }; x += w + 80; return [n, b]; })), order: names, ...extra }); };
 const NAMES = ['entries.mobile.dc.html', 'entries.tablet.dc.html', 'entries.desktop.dc.html'];
 
 function project(decisions = null) {
@@ -61,6 +61,29 @@ test('accessibility lint: image, icon button, unlabelled input, clickable div', 
 test('lorem ipsum is an error', () => { const p = withDesign(project(), { inner: '<p>Lorem ipsum dolor sit amet</p>' }); ok(rules(dz.validateDesign(p.dir, 'entries', { complete: true })).includes('placeholder-text'), 'not reported'); });
 test('board names must carry a breakpoint', () => { const p = withDesign(project()); p.write('design/entries/project/other.dc.html', board(GOOD)); ok(rules(dz.validateDesign(p.dir, 'entries', { complete: true })).includes('board-name'), 'not reported'); });
 test('a waived design needs no files', () => { const p = project(); p.write('design/x/manifest.json', JSON.stringify({ v: 1, slug: 'x', title: 'X', status: 'waived', scope: ['src/x/**'], waived: { by: 'Sam', at: new Date().toISOString(), quote: 'skip it' } })); eq(dz.validateDesign(p.dir, 'x', { complete: true }).errors.length, 0); });
+
+console.log('organisation (pages as tabs)');
+const PAGES = [{ id: 'admin', name: 'Admin', audience: 'Admin' }, { id: 'guest', name: 'Guest', audience: 'Guest' }];
+const MNAMES = ['users.mobile.dc.html', 'users.tablet.dc.html', 'users.desktop.dc.html', 'menu.mobile.dc.html', 'menu.tablet.dc.html', 'menu.desktop.dc.html'];
+function multi(p, { manifestPages = PAGES, canvasPages = PAGES, pageOf = (n) => (n.startsWith('users') ? 'admin' : 'guest'), screens } = {}) {
+  const sc = screens ?? [{ id: 'users', title: 'Users', page: 'admin', states: [] }, { id: 'menu', title: 'Menu', page: 'guest', states: [] }];
+  const m = { v: 1, slug: 'entries', title: 'Entries', artifact: URL_, status: 'draft', ...(manifestPages ? { pages: manifestPages } : {}), screens: sc, scope: ['src/features/entries/**'] };
+  p.write('design/entries/manifest.json', JSON.stringify(m, null, 2));
+  p.write('design/entries/project/canvas.json', canvas(MNAMES, canvasPages ? { pages: canvasPages.map(({ id, name }) => ({ id, name })) } : {}, pageOf));
+  for (const n of MNAMES) p.write(`design/entries/project/${n}`, board(GOOD, n.includes('.mobile') ? 390 : n.includes('.tablet') ? 820 : 1440));
+  return p;
+}
+test('two audiences on their own pages validate', () => { const r = dz.validateDesign(multi(project()).dir, 'entries', { complete: true }); eq(r.errors.length, 0, JSON.stringify(r.errors)); });
+test('screens of different audiences need pages in the manifest', () => { const r = dz.validateDesign(multi(project(), { manifestPages: null }).dir, 'entries', { complete: true }); ok(rules(r).includes('manifest'), JSON.stringify(rules(r))); });
+test('every screen must name its page', () => { const sc = [{ id: 'users', title: 'Users', states: [] }, { id: 'menu', title: 'Menu', page: 'guest', states: [] }]; ok(dz.validateDesign(multi(project(), { screens: sc }).dir, 'entries', { complete: true }).errors.some((e) => /needs a "page"/.test(e.message)), 'not reported'); });
+test('the canvas must have a tab for each page', () => { ok(rules(dz.validateDesign(multi(project(), { canvasPages: [PAGES[0]] }).dir, 'entries', { complete: true })).includes('page-missing'), 'not reported'); });
+test('boards must sit on their screen\'s page', () => { ok(rules(dz.validateDesign(multi(project(), { pageOf: () => 'admin' }).dir, 'entries', { complete: true })).includes('wrong-page'), 'not reported'); });
+test('overlapping frames on a page are an error, other pages are not', () => {
+  const p = project(); withDesign(p); const c = JSON.parse(readFileSync(p.abs('design/entries/project/canvas.json'), 'utf8'));
+  c.boards['entries.tablet.dc.html'].x = 10; p.write('design/entries/project/canvas.json', JSON.stringify(c));
+  ok(rules(dz.validateDesign(p.dir, 'entries', { complete: true })).includes('board-overlap'), 'not reported');
+});
+test('init accepts pages and screen@page', () => { const p = project(); eq(run(p, 'init', 'x', '--artifact', URL_, '--pages', 'admin:Admin,guest:Guest', '--screens', 'users@admin,menu@guest:empty', '--scope', 'src/x/**').status, 0); const m = dz.readManifest(p.dir, 'x'); eq(m.pages.length, 2); eq(m.screens[1].page, 'guest'); eq(m.screens[1].states[0], 'empty'); });
 
 console.log('approval');
 test('approve records a hash and the design is ready', () => { const p = withDesign(project()); eq(approve(p).status, 0); ok(dz.approvalState(p.dir, 'entries').ok, 'should hold'); });

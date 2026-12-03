@@ -3,7 +3,7 @@
 // before the code that implements them can be written. Dependency-free; run from the project root.
 //
 //   node scripts/design.mjs status                      list designs, their state and whether approval still holds
-//   node scripts/design.mjs init <slug> --title T --artifact URL --screens "a:loading+empty,b" --scope "src/features/a/**"
+//   node scripts/design.mjs init <slug> --title T --artifact URL [--pages "admin:Admin,guest:Guest"] --screens "a@admin:loading+empty,b@guest" --scope "src/features/a/**"
 //   node scripts/design.mjs validate [<slug>|--all]     lint the design files (add --complete for the full check)
 //   node scripts/design.mjs approve <slug> --by NAME --quote "the user's words"   record approval (only after the user approved)
 //   node scripts/design.mjs waive <slug> --by NAME --quote "..." --scope "glob"   record that the user waived the design step
@@ -219,7 +219,17 @@ export function checkManifest(m, slug) {
   if (!SLUG.test(slug)) e('the folder name must be kebab-case');
   if (!m.title || typeof m.title !== 'string') e('"title" is required');
   if (!['draft', 'approved', 'waived', 'superseded'].includes(m.status)) e('"status" must be draft, approved, waived or superseded');
+  if (m.pages !== undefined) {
+    if (!Array.isArray(m.pages) || m.pages.some((x) => !x || !/^[A-Za-z0-9_-]{1,40}$/.test(x.id ?? '') || !x.name)) e('"pages" must be a list of {id, name, audience} (ids use letters, digits, - and _)');
+    else if (new Set(m.pages.map((x) => x.id)).size !== m.pages.length) e('"pages" ids must be unique');
+  }
   if (m.status !== 'waived') {
+    const pageIds = new Set((m.pages ?? []).map((x) => x.id));
+    const used = new Set((m.screens ?? []).map((x) => x?.page).filter(Boolean));
+    if (pageIds.size > 1 || used.size > 1) {
+      if (!m.pages || m.pages.length < 2) e('screens belong to different pages, so "pages" must list each one (a page, shown as a tab, per audience or unrelated area)');
+      for (const sc of m.screens ?? []) if (!sc?.page || !pageIds.has(sc.page)) e(`screen "${sc?.id}" needs a "page" that is one of: ${[...pageIds].join(', ') || '(none)'}`);
+    }
     if (!ARTIFACT.test(m.artifact ?? '')) e('"artifact" must be the claude.ai link of the Claude Design artifact');
     if (!Array.isArray(m.screens) || !m.screens.length) e('"screens" must list at least one screen');
     for (const s of m.screens ?? []) {
@@ -289,6 +299,28 @@ export function validateDesign(root, slug, { complete = false, files = null, con
       for (const f of Object.keys(canvas.boards ?? {})) if (!existsSync(join(proj, f))) push({ file: `design/${slug}/project/canvas.json`, rule: 'canvas', severity: 'error', message: `canvas.json lists ${f} but the file is missing` });
       if (!(canvas.order ?? []).length) push({ file: `design/${slug}/project/canvas.json`, rule: 'canvas', severity: 'error', message: 'canvas.json "order" is empty' });
     }
+    // organisation: one tab (page) per audience or unrelated area; nothing combined, nothing overlapping
+    const pages = m.pages ?? [];
+    if (pages.length) {
+      const first = pages[0].id;
+      const cpages = new Map((canvas?.pages ?? []).map((x) => [x.id, x]));
+      if (canvas) for (const pg of pages) if (!cpages.has(pg.id)) push({ file: `design/${slug}/project/canvas.json`, rule: 'page-missing', severity: 'error', message: `canvas.json "pages" has no tab "${pg.id}" (${pg.name}); each audience or unrelated area gets its own page` });
+      const pageOf = (f) => canvas?.boards?.[f]?.page ?? first;
+      for (const f of present) {
+        const pb = parseBoardName(f); if (!pb || !canvas?.boards?.[f]) continue;
+        const sc = (m.screens ?? []).find((x) => x.id === pb.screen); if (!sc) continue;
+        const want = sc.page ?? first;
+        if (pageOf(f) !== want) push({ file: `design/${slug}/project/canvas.json`, rule: 'wrong-page', severity: 'error', message: `${f} is on page "${pageOf(f)}" but screen "${sc.id}" belongs to page "${want}" (${pages.find((x) => x.id === want)?.name})` });
+      }
+    }
+    if (canvas?.boards) {
+      const bs = Object.entries(canvas.boards).filter(([, b]) => b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.w && b.h);
+      const pg = (b) => b.page ?? m.pages?.[0]?.id ?? '';
+      outer: for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+        const [fa, a] = bs[i]; const [fb, b] = bs[j];
+        if (pg(a) === pg(b) && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) { push({ file: `design/${slug}/project/canvas.json`, rule: 'board-overlap', severity: 'error', message: `${fa} and ${fb} overlap on the canvas; give each frame its own space (80px between frames in a row, 120 between rows)` }); break outer; }
+      }
+    }
     if (!present.length) push({ file: `design/${slug}/project`, rule: 'canvas', severity: 'error', message: 'no artboards (*.dc.html) found in project/' });
   }
 
@@ -350,8 +382,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (cmd === 'init') {
     const slug = need(arg);
     if (readManifest(root, slug) && !flag('force')) usage(`design/${slug}/manifest.json already exists (use --force)`);
-    const screens = (val('screens') ?? slug).split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [id, st] = s.split(':'); return { id, title: id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()), states: st ? st.split('+').filter(Boolean) : [] }; });
-    const m = { v: 1, slug, title: val('title') ?? slug, artifact: val('artifact') ?? '', status: 'draft', screens, scope: (val('scope') ?? '').split(',').map((s) => s.trim()).filter(Boolean) };
+    const screens = (val('screens') ?? slug).split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [head, st] = s.split(':'); const [id, page] = head.split('@'); return { id, title: id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()), ...(page ? { page } : {}), states: st ? st.split('+').filter(Boolean) : [] }; });
+    const pages = (val('pages') ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [id, name] = s.split(':'); return { id, name: name ?? id, audience: name ?? id }; });
+    const m = { v: 1, slug, title: val('title') ?? slug, artifact: val('artifact') ?? '', status: 'draft', ...(pages.length ? { pages } : {}), screens, scope: (val('scope') ?? '').split(',').map((s) => s.trim()).filter(Boolean) };
     mkdirSync(join(designPath(root, slug), 'project'), { recursive: true });
     writeManifest(root, slug, m);
     console.log(`created design/${slug}/manifest.json (draft). Put the Claude Design artifact's project/ files in design/${slug}/project/.`);

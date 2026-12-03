@@ -39,7 +39,7 @@ Restate the brief and acceptance checks, and get a yes before building. If the u
 
 No design or UI task goes straight to code. Once the brief is agreed:
 
-1. **Create the design in Claude Design** with responsive views: for every screen, a mobile (390), tablet (820) and desktop (1440) artboard, plus an artboard for each state in the brief (loading, empty, error, long content). Use the design system's tokens and components only.
+1. **Create the design in Claude Design**, organised: one page (tab) per audience or unrelated area (admin and customer personas, or an unrelated feature, are never combined on one page), screens of one flow together in rows. Responsive views: for every screen, a mobile (390), tablet (820) and desktop (1440) artboard, plus an artboard for each state in the brief (loading, empty, error, long content). Use the design system's tokens and components only.
 2. **Preview**: publish it and give the user the link.
 3. **Stop and ask for approval** (`AskUserQuestion`). Write no implementation code until they say yes. If they ask for changes, edit, republish, ask again.
 4. **Keep it in the repo**: `design/<slug>/manifest.json` and `design/<slug>/project/` (the artifact's files), with `node scripts/design.mjs init`, then validate with `node scripts/design.mjs validate <slug>`. Only then record the approval with `design.mjs approve`, quoting the user.

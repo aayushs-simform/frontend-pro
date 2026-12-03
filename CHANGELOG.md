@@ -11,7 +11,8 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 - Designs are stored in the repo: `design/<slug>/manifest.json` plus the artifact's `project/` files, with the approver, their words, the time and a content hash of the design.
 - `scripts/design.mjs` (`init`, `status`, `validate`, `approve`, `waive`, `revoke`, `hash`, `mirrored`): validates manifests, responsive artboards (naming and width per breakpoint, every declared state), design-system colors and fonts, spacing and radius, text contrast, accessibility (alt text, labels, icon buttons, clickable divs, touch targets) and placeholder text.
 - Design validation hooks: design files are validated after every create or edit; publishing or updating the Claude Design artifact flags the repo copy as stale and drops the approval; code in a design's scope is blocked until the design is approved and unchanged; hand-written approvals are blocked; the session cannot finish with invalid designs. New decisions section `design` (`required`, `paths`, `breakpoints`) blocks UI code that no design covers; `design.mjs waive` records a user's decision to skip.
-- `scripts/test-design.mjs` (32 tests), run in CI. Project templates add the design workflow to the CLAUDE.md block, PR template and CI.
+- Organised canvases: one Claude Design page (tab) per audience or unrelated area, mirrored in the manifest (`pages`, screen `page`, `init --pages`, `screen@page`); validation checks that every page exists on the canvas, boards sit on their screen's page, and frames on a page never overlap.
+- `scripts/test-design.mjs` (39 tests), run in CI. Project templates add the design workflow to the CLAUDE.md block, PR template and CI.
 
 ## [0.5.0] - 2026-12-03
 
