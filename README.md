@@ -1,0 +1,216 @@
+<div align="center">
+
+# Frontend Pro
+
+**Production-grade frontend skills for Claude Code.**
+Design screens, keep a design system in sync with Tailwind, set up the stack, and gate releases, each skill starting with the right questions.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
+![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6b4fd3.svg)
+
+[Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Contributing](#contributing)
+
+</div>
+
+---
+
+## Overview
+
+Frontend Pro is a Claude Code plugin that packages the practices of a senior frontend team into four skills. Each one interviews you about requirements before it touches code, works inside your existing conventions, and ends by verifying its own work and reporting what was and was not checked.
+
+| You want to | Skill |
+| --- | --- |
+| Build or polish a screen, form, dashboard or component | [`frontend-design`](#frontend-design) |
+| Create, change or sync a design system with Tailwind | [`design-system-sync`](#design-system-sync) |
+| Start or harden a frontend project (framework, architecture, state, tooling, CI) | [`frontend-stack-setup`](#frontend-stack-setup) |
+| Check production readiness and add CI gates | [`frontend-quality-gates`](#frontend-quality-gates) |
+
+### Principles
+
+- **Ask first.** Requirements are clarified one question at a time, with a recommended answer for each, before any file is written.
+- **Respect what exists.** Your design system, framework, package manager and conventions win over the plugin's defaults.
+- **Evidence over claims.** Skills run type checks, builds, validators and audits, and say plainly what could not be verified.
+- **Nothing hidden.** No commits, pushes or publishes without your say.
+
+## Installation
+
+### From GitHub (recommended)
+
+```bash
+claude plugin marketplace add aayushs-simform/frontend-pro
+claude plugin install frontend@frontend-pro
+```
+
+Inside a Claude Code session the same commands are `/plugin marketplace add aayushs-simform/frontend-pro` and `/plugin install frontend@frontend-pro`.
+
+### From a local clone
+
+```bash
+git clone https://github.com/aayushs-simform/frontend-pro.git
+claude plugin marketplace add ./frontend-pro
+claude plugin install frontend@frontend-pro
+```
+
+### Try it without installing
+
+```bash
+claude --plugin-dir ./frontend-pro/plugins/frontend
+```
+
+Start a new session after installing. The skills are namespaced: `/frontend:frontend-design`, `/frontend:design-system-sync`, `/frontend:frontend-stack-setup`, `/frontend:frontend-quality-gates`. Claude also selects them automatically from your request.
+
+### Requirements
+
+| Needed by | Requirement |
+| --- | --- |
+| All skills | Claude Code with plugin support |
+| `frontend-stack-setup`, `frontend-quality-gates` | Node.js (current LTS) and a package manager (pnpm recommended), network access to install tools |
+| `design-system-sync` | The `Artifact` tool for the Claude design-system artifact; Figma MCP tools if you bootstrap from Figma; Node.js for the sync scripts |
+
+## Skills
+
+### frontend-design
+
+Designs and builds production-ready UI. It looks for your design system and conventions first, interviews you for the brief (user, job, data, flow, states, constraints), then delivers every state (loading, empty, error, offline, long content), responsive layouts and accessible markup. It places components by your architecture pattern and puts each piece of state in the tool your project assigned to it.
+
+> "Build the entries list page for exhibitors, with filters and a mobile layout."
+
+### design-system-sync
+
+Keeps a design system identical in three places and regenerates Tailwind from it.
+
+```mermaid
+flowchart LR
+  F[Figma or brand source] -->|bootstrap| A[Claude design-system artifact]
+  A <-->|read / publish| M[design-system/ in your repo]
+  M -->|tokens.json| T[Tailwind v4 theme<br/>design-tokens.generated.css]
+  T --> U[bg-*, text-*, rounded-*, shadow-*, text-h1 ...]
+```
+
+It grills the change first (why, blast radius, naming, values, states, accessibility, responsive), then edits, publishes to the artifact, mirrors the generated files back, regenerates Tailwind and verifies: unique token names, resolving aliases, WCAG contrast pairs and well-formed component previews. Includes two dependency-free Node scripts you copy into your project:
+
+| Script | Purpose |
+| --- | --- |
+| `sync-tokens.mjs` | Generates Tailwind v4 `@theme`, type utilities and theme overrides from `tokens.json`; `--check` for CI, `--watch` for development |
+| `validate-ds.mjs` | Validates names, aliases, contrast and previews; exits non-zero on errors |
+
+> "Change the primary color to #1e40af and update Tailwind."
+
+### frontend-stack-setup
+
+Chooses and scaffolds a production foundation by interview. You pick, with a recommendation at each step:
+
+| Decision | Options |
+| --- | --- |
+| Framework | React + Vite, Next.js (App Router), Vue 3 + Vite |
+| Architecture pattern | Feature-based, Atomic Design (UI layer), Feature-Sliced Design, domain-driven modules, route-based; monorepo and micro-frontends as add-ons |
+| State management | Per category: server state (TanStack Query, RTK Query, SWR, Apollo), URL state, forms (React Hook Form or VeeValidate with Zod), shared client state (Zustand, Jotai, Redux Toolkit, Context, Pinia), flows (XState) |
+
+Then it wires TypeScript strict mode, ESLint and Prettier, boundary lint rules for the chosen pattern, validated environment variables, a typed API layer, Vitest and Testing Library, MSW, Playwright, axe, Husky, CI, Sentry, security headers and project docs. Package versions are looked up at install time, never copied from memory.
+
+> "Set up a Next.js project with Feature-Sliced Design and Zustand."
+
+### frontend-quality-gates
+
+Audits a frontend for production readiness and installs the gates that keep it there.
+
+| Area | Covers |
+| --- | --- |
+| Accessibility | WCAG 2.2 AA: axe, keyboard walkthrough, focus management, contrast, forms |
+| Performance | Core Web Vitals budgets, bundle size, images, fonts, layout stability |
+| Security | Headers and CSP, token storage, XSS sinks, dependency audit, secrets |
+| Quality and release | Tests and coverage, error monitoring, SEO, rollback and release checklist |
+
+Findings are reported with severity and evidence (file and line, command output); gates (Lighthouse CI, axe, bundle-size limits, dependency audit, secret scanning) are added only after you approve them, as ratchets on legacy code.
+
+> "Is this production ready? Audit it and add CI gates."
+
+## Usage
+
+A typical order for a new product:
+
+1. **`frontend-stack-setup`**: decide and scaffold the foundation.
+2. **`design-system-sync`**: bootstrap tokens from Figma or a brand guide and generate Tailwind.
+3. **`frontend-design`**: build screens from the design system.
+4. **`frontend-quality-gates`**: audit and install CI gates before release.
+
+Each skill also works on its own in an existing codebase. Example prompts:
+
+```text
+Set up a production frontend for a dashboard, I am not sure which architecture to use.
+Add a Tooltip component to the design system and sync Tailwind.
+Redesign the checkout page for mobile with all states.
+Run a security and accessibility review before we release.
+```
+
+`design-system-sync` reads an optional `design-system.config.json` at your project root:
+
+```json
+{
+  "artifactUrl": "https://claude.ai/artifact/<id>",
+  "figmaUrl": "https://www.figma.com/design/<fileKey>/<name>",
+  "tokens": "design-system/tokens.json",
+  "tailwindOut": "src/styles/design-tokens.generated.css",
+  "knownContrastExceptions": []
+}
+```
+
+## How it works
+
+- **Interview, then act.** Every skill starts by reading the repository so it never asks what the code already answers, then asks one question at a time and restates the agreed scope before changing anything.
+- **Single source of truth.** In the design system, `tokens.json` is the only input to Tailwind; generated files are never hand-edited.
+- **Verified output.** Skills run the project's own checks (type check, lint, tests, build, validators) and report results, including what they could not run.
+
+## Repository layout
+
+```text
+.claude-plugin/marketplace.json        marketplace manifest (frontend-pro)
+plugins/frontend/
+  .claude-plugin/plugin.json           plugin manifest
+  README.md                            plugin-level docs
+  skills/
+    frontend-design/                   SKILL.md, references/
+    design-system-sync/                SKILL.md, scripts/, references/
+    frontend-stack-setup/              SKILL.md, references/
+    frontend-quality-gates/            SKILL.md, references/
+```
+
+## FAQ
+
+**Does it work with my existing project?** Yes. Skills detect your framework, package manager, design system and conventions and follow them; they only fill gaps you approve.
+
+**Which Tailwind version does it target?** Tailwind CSS v4 (CSS-first `@theme`). The bundled script targets v4; for v3 the skill says so and adapts the output by hand until a v3 mode exists (see the roadmap).
+
+**Can I use the design-system scripts without Claude?** Yes. `sync-tokens.mjs` and `validate-ds.mjs` are plain Node scripts with no dependencies.
+
+**Will it commit or deploy for me?** No. It never commits, pushes or publishes unless you ask.
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository and create a branch.
+2. Edit or add a skill under `plugins/frontend/skills/<name>/SKILL.md`. Keep `SKILL.md` focused and move detail into `references/`. Each skill needs a `name` and a `description` that says when to use it.
+3. Validate before opening a pull request:
+
+   ```bash
+   claude plugin validate plugins/frontend
+   claude plugin validate .
+   ```
+4. Test the skill in a real project with `claude --plugin-dir ./plugins/frontend` and describe what you ran in the pull request.
+5. If you change a script in `design-system-sync/scripts/`, run it against a sample `design-system/` folder and include the result.
+
+Please do not add version numbers copied from memory to docs or configs; reference "current stable" and tell the skill to look versions up.
+
+## Roadmap
+
+- Tailwind v3 output mode for `sync-tokens.mjs`
+- Guided dark-theme authoring in `design-system-sync` (the generator already emits `[data-theme]` overrides for extra themes)
+- Additional framework references (SvelteKit, Angular)
+- Storybook integration in `design-system-sync`
+- Plugin author metadata and icon
+
+## License
+
+Released under the [MIT License](LICENSE).
