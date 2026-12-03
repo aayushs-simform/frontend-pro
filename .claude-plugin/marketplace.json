@@ -1,0 +1,16 @@
+{
+  "name": "frontend-pro",
+  "owner": { "name": "Frontend Pro" },
+  "metadata": {
+    "description": "Claude Code plugins for Frontend Pro projects."
+  },
+  "plugins": [
+    {
+      "name": "frontend",
+      "source": "./plugins/frontend",
+      "description": "Production-grade frontend skills: design, design-system sync, stack setup and quality gates.",
+      "version": "0.2.0",
+      "category": "development"
+    }
+  ]
+}

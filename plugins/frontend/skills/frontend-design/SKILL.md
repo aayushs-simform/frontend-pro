@@ -1,0 +1,75 @@
+---
+name: frontend-design
+description: Design and build production-grade UI screens and components: interview for the brief, work inside the project's design system, then deliver every state (loading, empty, error, long content), responsive layouts and accessible markup. Use when asked to design, build, redesign or polish a page, screen, flow, form, dashboard or component, or to turn a Figma frame or mockup into code. Not for changing the design system's tokens (use design-system-sync) or scaffolding a project (use frontend-stack-setup).
+---
+
+# Frontend design
+
+Produce UI that a team can ship: correct in every state, on every viewport, for every user, and consistent with the product's design system. Visual flair is secondary to those.
+
+## 1. Find what already exists
+
+Before asking or designing, look (do not ask what the repo answers):
+
+- Design system: `design-system/` (tokens, component READMEs and previews), `design-system.config.json`, Tailwind theme or CSS variables, a component library (`packages/ui`, `components/`), Storybook.
+- Project rules: `CLAUDE.md`, coding standards, lint config, i18n setup, routing and data-fetching conventions.
+- Stack: framework, styling approach, form and state libraries (`package.json`).
+- Architecture pattern and state-management rules (documented in `CLAUDE.md`/`CONTRIBUTING.md`, or visible in the folder structure: `features/`, `atoms/ molecules/ organisms/`, FSD layers `entities/ widgets/`, `modules/`). Put new code where that pattern says and respect its import rules; if none is documented or visible, ask which pattern to follow (feature-based, Atomic Design for UI, Feature-Sliced Design, domain modules) before creating files, and suggest `frontend-stack-setup` to decide it properly.
+- Existing screens similar to the request, to copy their patterns.
+
+Precedence is always: the user's words, then the project's design system and conventions, then your choices. If a needed token or component is missing, do not invent a one-off: propose it and hand off to `design-system-sync`.
+
+## 2. Grill the brief
+
+Interview the user one question at a time. Give a recommended answer with each so they can reply "yes". Use `AskUserQuestion` for discrete choices. Skip what step 1 answered. Stop when you can state the screen's job and acceptance checks in a few lines. The full question bank is in [references/brief-questions.md](references/brief-questions.md); the core is:
+
+1. **Who and why.** Which user role, on which device, in what situation (at a desk, in the field, one-handed)? What is the one job of this screen, and what does success look like?
+2. **Content and data.** What real data appears (fields, counts, longest names, currency, dates, locale)? Where does it come from (endpoints, loading time, failure modes)? What permissions change what is shown?
+3. **Flow.** Entry points, the happy path, exits, destructive actions, what happens after submit.
+4. **States.** Loading, empty, partial, error, offline, no permission, long text, many rows, first-time use.
+5. **Constraints.** Browsers and devices, performance budget, accessibility level (default WCAG 2.2 AA), i18n and RTL, brand rules, deadline.
+6. **Reference.** Figma frame, screenshot or an existing screen to match. If Figma is given, read the frame and its variables before designing.
+
+Restate the brief and acceptance checks, and get a yes before building. If the user says "just build it", state your assumptions in one message and proceed.
+
+## 3. Design decisions, in this order
+
+1. **Structure first.** Page purpose, content hierarchy and the primary action. Decide the layout pattern (list, detail, form, dashboard, wizard, empty state) using the design system's layout guidance.
+2. **Tokens, not values.** Colors, type, spacing, radius, shadow, breakpoints come from the design system. Use semantic tokens (text, surface, border, action, status). No raw hex, no arbitrary pixel values unless the system defines no equivalent, in which case flag it.
+3. **Components.** Reuse existing components. Compose before creating. A new shared component needs at least two uses; otherwise keep it local. Place it by the project's pattern (for Atomic Design: atom, molecule or organism, importing only from lower levels; for feature-based: inside the feature unless shared).
+3a. **State.** Put each piece of state in the tool the project assigned to its category: server data in the query library, filters and pagination in the URL, form fields in the form library, shared UI state in the client store, local-only state in the component. Do not copy server data into a client store.
+4. **Typography and rhythm.** Use the defined type styles. Keep line length near 65 characters for reading text. Consistent spacing scale; align on one grid.
+5. **Color and emphasis.** One primary action per view. Status is never color alone. Check contrast of anything you paint (4.5:1 text, 3:1 controls and icons).
+6. **Responsive.** Design mobile-first, then enlarge. Define what each breakpoint changes (navigation, columns, table to cards). Touch targets at least 44px. Test the longest content and the smallest width.
+7. **Motion.** Only to explain change; short, honoring `prefers-reduced-motion`. No motion that carries meaning alone.
+8. **Copy.** Real, specific, user-vocabulary text. Buttons are verbs. Errors say what happened and what to do. No lorem ipsum. No emoji decoration unless the brand uses it.
+
+Anti-patterns to avoid unless the design system says otherwise: purple-blue gradient heroes, uniform rounded cards with colored left borders, centered everything, decorative icons as section markers, stock illustration filler, hard-coded pixel layouts.
+
+## 4. Build to production standards
+
+Every screen ships with all of these (see [references/ui-checklist.md](references/ui-checklist.md)):
+
+- **States:** loading (skeleton matching layout, not a spinner over a blank page), empty (explains and offers the next action), error (recoverable, with retry), partial/stale data, offline, forbidden, long text (truncate or wrap deliberately), many items (pagination or virtualization).
+- **Forms:** visible labels, inline validation on blur and on submit, error summary for long forms, disabled states explained, submit in-flight state, prevent double submit, preserve input on error, autocomplete attributes, correct input types and `inputmode`.
+- **Accessibility:** semantic HTML first, one `h1`, landmarks, keyboard order and visible focus, focus management on route change, dialogs and menus, ARIA only when HTML cannot express it, labels for every control, `alt` text decisions, status announcements (`role="status"` / `alert`).
+- **Responsive and robust:** fluid layout, no horizontal scroll, safe-area insets on mobile, images with dimensions and `loading`, text that survives 200% zoom.
+- **Performance:** no layout shift (reserve space), lazy-load below the fold and heavy widgets, avoid re-renders of large lists, memoize only measured hot paths.
+- **Testability:** stable roles and labels (query by role), `data-testid` only as a last resort, components pure where possible, data fetching behind a hook or boundary.
+- **Types:** strict TypeScript, no `any` in props, discriminated unions for variants and states.
+- **i18n readiness:** no concatenated sentences, dates, numbers and currency through `Intl`, room for 30% longer text, logical CSS properties where RTL matters.
+
+## 5. Verify before you say done
+
+Run what the project provides: type check, lint, unit/component tests, build. Then check the UI itself:
+
+- Open it (dev server or preview) and look at it at 375px, 768px and desktop widths, with long and empty content, keyboard-only, and with the browser zoomed to 200%.
+- Run an accessibility check (axe or the project's tooling) and fix findings.
+- Check the states list item by item; say which were exercised and which were not.
+- If you could not run or view something, say so plainly instead of implying it works.
+
+Hand off to `frontend-quality-gates` for a full pre-release review of accessibility, performance and security.
+
+## 6. Report
+
+State what was built (files), which design-system tokens and components were used, what was missing and proposed for the system, assumptions made, what was verified and how, and what was not verified.
