@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs the repo checks before each commit. Skipped when node is unavailable.
+command -v node >/dev/null 2>&1 || exit 0
+root="$(git rev-parse --show-toplevel)"
+node "$root/scripts/check-plugin.mjs" || {
+  echo "pre-commit: fix the problems above (or run node scripts/bump-version.mjs for version drift)." >&2
+  exit 1
+}

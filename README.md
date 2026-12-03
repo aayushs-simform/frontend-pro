@@ -9,7 +9,7 @@ Design screens, keep a design system in sync with Tailwind, set up the stack, an
 [![Version](https://img.shields.io/badge/version-0.2.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6b4fd3.svg)
 
-[Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Contributing](#contributing)
+[Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Releases](#versioning-and-releases) · [Contributing](#contributing)
 
 </div>
 
@@ -165,6 +165,10 @@ Run a security and accessibility review before we release.
 ## Repository layout
 
 ```text
+CLAUDE.md                              guidance for Claude Code working in this repo
+CHANGELOG.md  CONTRIBUTING.md          release notes and contribution guide
+scripts/                               check-plugin, bump-version, test-scripts
+.github/                               CI, release workflow, templates, dependabot
 .claude-plugin/marketplace.json        marketplace manifest (frontend-pro)
 plugins/frontend/
   .claude-plugin/plugin.json           plugin manifest
@@ -186,20 +190,25 @@ plugins/frontend/
 
 **Will it commit or deploy for me?** No. It never commits, pushes or publishes unless you ask.
 
+## Versioning and releases
+
+The plugin follows [semantic versioning](https://semver.org/): patch for fixes and wording, minor for new skills, references or options, major for renamed or removed skills and incompatible script changes. Releases are tagged `vX.Y.Z` and published on the [Releases](https://github.com/aayushs-simform/frontend-pro/releases) page with notes from the [changelog](CHANGELOG.md). CI requires a version bump and a changelog entry for any change under `plugins/`.
+
+Update an installed copy:
+
+```bash
+claude plugin marketplace update frontend-pro
+claude plugin update frontend@frontend-pro
+```
+
 ## Contributing
 
-Contributions are welcome.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, skill-writing rules, commit conventions (Conventional Commits) and the release process. In short:
 
-1. Fork the repository and create a branch.
-2. Edit or add a skill under `plugins/frontend/skills/<name>/SKILL.md`. Keep `SKILL.md` focused and move detail into `references/`. Each skill needs a `name` and a `description` that says when to use it.
-3. Validate before opening a pull request:
-
-   ```bash
-   claude plugin validate plugins/frontend
-   claude plugin validate .
-   ```
-4. Test the skill in a real project with `claude --plugin-dir ./plugins/frontend` and describe what you ran in the pull request.
-5. If you change a script in `design-system-sync/scripts/`, run it against a sample `design-system/` folder and include the result.
+1. Fork, branch, and make a focused change under `plugins/frontend/skills/<name>/`.
+2. Run `node scripts/check-plugin.mjs`, `node scripts/test-scripts.mjs` and `claude plugin validate plugins/frontend`.
+3. Bump the version with `node scripts/bump-version.mjs` and add a changelog entry.
+4. Open a pull request using the template.
 
 Please do not add version numbers copied from memory to docs or configs; reference "current stable" and tell the skill to look versions up.
 

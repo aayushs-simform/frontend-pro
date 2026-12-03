@@ -1,0 +1,82 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository. Keep this file short and current; update it when a rule here changes.
+
+## What this repo is
+
+A Claude Code **plugin marketplace** (`frontend-pro`) containing one plugin, `frontend`, made of four skills for production-grade frontend work. There is no application code and no build step; the product is Markdown skills, two Node scripts and two JSON manifests.
+
+```
+.claude-plugin/marketplace.json     marketplace manifest (lists the plugin and its version)
+plugins/frontend/
+  .claude-plugin/plugin.json        plugin manifest (source of truth for the version)
+  README.md  LICENSE
+  skills/
+    frontend-design/                SKILL.md, references/
+    design-system-sync/             SKILL.md, scripts/ (sync-tokens.mjs, validate-ds.mjs), references/
+    frontend-stack-setup/           SKILL.md, references/
+    frontend-quality-gates/         SKILL.md, references/
+scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs
+tests/fixtures/                     sample design-system tokens used by test-scripts.mjs
+.github/                            CI, release workflow, templates, dependabot
+.githooks/                          commit-msg, pre-commit (enable with the command below)
+CHANGELOG.md                        Keep a Changelog format; the release notes come from it
+```
+
+## Commands
+
+```bash
+git config core.hooksPath .githooks        # once per clone: enables commit-msg and pre-commit hooks
+node scripts/check-plugin.mjs              # manifests, versions agree, skill frontmatter, links, script syntax
+node scripts/check-plugin.mjs --base origin/main   # also fails if plugins/ changed without a version bump
+node scripts/test-scripts.mjs              # runs the design-system scripts against tests/fixtures
+claude plugin validate plugins/frontend    # official manifest validation
+claude plugin validate .                   # marketplace validation
+node scripts/bump-version.mjs patch|minor|major    # bump every place the version lives (see Versioning)
+```
+
+Run `check-plugin` and `test-scripts` before every commit that touches `plugins/` or `scripts/`. Do not claim a change works without running them.
+
+## Authoring rules for skills
+
+- A skill is `plugins/frontend/skills/<name>/SKILL.md` with YAML frontmatter `name` (equal to the folder name, kebab-case) and `description` (one line, at most 1024 characters, says what it does and when to use it). The description is what makes Claude choose the skill, so write triggers, not marketing.
+- Keep `SKILL.md` focused (aim for under about 1500 words). Put detail in `references/` and link to it with relative paths; every relative link must resolve (`check-plugin` enforces it).
+- Every skill that changes things starts by interviewing the user one question at a time with a recommended answer, and ends by verifying and reporting what was and was not checked. Do not remove that structure.
+- Never write package or tool versions from memory into skills or docs. Say "current stable" and tell the skill to look the version up. The only pinned numbers allowed are WCAG levels, budgets and similar standards.
+- Scripts in `skills/*/scripts/` are plain Node ESM with no dependencies, run from the user's project root, and must keep working on current Node LTS.
+- Do not add secrets, personal data, internal URLs or machine-specific paths.
+
+## Versioning (semantic, enforced)
+
+The plugin version lives in four places that must always agree: `plugins/frontend/.claude-plugin/plugin.json` (source of truth), `.claude-plugin/marketplace.json` (plugin entry), the version badge in `README.md`, and a `## [x.y.z]` heading in `CHANGELOG.md`. Never edit them by hand; use `node scripts/bump-version.mjs`.
+
+**Any change under `plugins/` requires a version bump and a changelog entry in the same pull request.** CI fails otherwise (`check-plugin --base`). Docs-only changes outside `plugins/` (root README, CONTRIBUTING, workflows) do not.
+
+| Change | Bump |
+| --- | --- |
+| Wording fix, bug fix in a script, corrected reference | patch |
+| New skill, new reference file, new option or behavior, new script flag | minor |
+| Skill renamed or removed, script CLI changed incompatibly, manifest `name` changed | major |
+
+While the version is 0.x, a breaking change may bump minor, but say so in the changelog.
+
+## Releasing
+
+Releases are cut with the project skill `/release` (see `.claude/skills/release/SKILL.md`). In short: choose the bump from the commits since the last tag, move the changelog's Unreleased entries under the new version with `bump-version`, commit `chore(release): vX.Y.Z`, create an annotated tag `vX.Y.Z`, push the commit and the tag, and let `.github/workflows/release.yml` publish the GitHub Release from the changelog. Tags are always `v` plus the plugin version. Never create a tag or push without the user asking.
+
+After a release, tell the user that installed copies update with `claude plugin marketplace update frontend-pro` then `claude plugin update frontend@frontend-pro`, and that the claude.ai organization library copy must be republished separately with the PublishPlugin tool.
+
+## Commits and pull requests
+
+- Conventional Commits: `type(scope): summary` with types `feat fix docs style refactor perf test build ci chore revert`. Scopes are skill names or `repo`, `ci`, `release`. Breaking changes use `!` and a `BREAKING CHANGE:` footer. The `commit-msg` hook enforces this.
+- **No AI attribution.** Never add `Co-Authored-By: Claude`, `Generated with Claude Code` or similar lines to commit messages, pull request descriptions, issues, changelog entries or release notes. `.claude/settings.json` disables the built-in attribution and the `commit-msg` hook strips it. The author is the user's own git identity.
+- Small, focused commits. One logical change per pull request, with the PR template filled in.
+- Do not commit, push, tag, create releases, change repository settings or publish the plugin unless the user asks for that step. Never force-push `main`; the one time history was rewritten (to remove attribution) was an explicit user request.
+- Do not commit `.claude/settings.local.json`, `.env*`, `node_modules`, or the scratchpad.
+
+## Things to avoid
+
+- Hand-editing generated or derived files (version badges, changelog links): use the scripts.
+- Adding dependencies, a `package.json` or a build step without a clear need; the repo is intentionally dependency-free.
+- Broad rewrites of a skill when a targeted edit is enough. Preserve the interview, verify and report structure.
+- Documenting behavior the skills do not actually have. If a capability is planned, it belongs in the README roadmap, not in a skill.
