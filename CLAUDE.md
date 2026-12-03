@@ -70,6 +70,7 @@ After a release, tell the user that installed copies update with `claude plugin 
 
 - Conventional Commits: `type(scope): summary` with types `feat fix docs style refactor perf test build ci chore revert`. Scopes are skill names or `repo`, `ci`, `release`. Breaking changes use `!` and a `BREAKING CHANGE:` footer. The `commit-msg` hook enforces this.
 - **No AI attribution.** Never add `Co-Authored-By: Claude`, `Generated with Claude Code` or similar lines to commit messages, pull request descriptions, issues, changelog entries or release notes. `.claude/settings.json` disables the built-in attribution and the `commit-msg` hook strips it. The author is the user's own git identity.
+- `main` is protected on GitHub: the `Plugin checks` CI job must pass, branches must be up to date, history is linear (squash or rebase merges, no merge commits), force-pushes and deletion are blocked, and review conversations must be resolved. The repo owner can bypass for release commits; everyone else works through pull requests.
 - Small, focused commits. One logical change per pull request, with the PR template filled in.
 - Do not commit, push, tag, create releases, change repository settings or publish the plugin unless the user asks for that step. Never force-push `main`; the one time history was rewritten (to remove attribution) was an explicit user request.
 - Do not commit `.claude/settings.local.json`, `.env*`, `node_modules`, or the scratchpad.

@@ -28,6 +28,10 @@ To try your changes: `claude --plugin-dir ./plugins/frontend`, then run the skil
 4. **If you changed anything under `plugins/`, bump the version and add a changelog entry** (see below). CI fails otherwise.
 5. Open a pull request using the template. Describe what you ran and in which project.
 
+## Branch protection
+
+`main` is protected: the `Plugin checks` workflow must pass and be up to date with `main`, history stays linear (use squash or rebase merge), force-pushes and branch deletion are blocked, and review conversations must be resolved. Open pull requests rather than pushing to `main`.
+
 ## Versioning
 
 The plugin follows [semantic versioning](https://semver.org/). The version lives in `plugin.json`, `marketplace.json`, the README badge and `CHANGELOG.md`; never edit it by hand:
