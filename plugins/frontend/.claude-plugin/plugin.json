@@ -3,5 +3,5 @@
   "version": "0.2.0",
   "description": "Production-grade frontend skills: interview-driven UI design, design-system sync (Figma or Claude artifact to tokens to Tailwind), stack setup for React, Next.js or Vue, and quality gates for accessibility, performance, security and release.",
   "keywords": ["frontend", "design-system", "tailwind", "react", "nextjs", "vue", "accessibility", "production"],
-  "license": "UNLICENSED"
+  "license": "MIT"
 }
