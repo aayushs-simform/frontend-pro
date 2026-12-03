@@ -30,12 +30,12 @@ If `frontend-stack-setup` just ran, reuse its interview answers; do not ask agai
 
 ## 2. Interview (one question at a time, recommended answer first)
 
-Skip anything the repo or the earlier interview already answers. Use `AskUserQuestion` for choices.
+Skip anything the repo or the earlier interview already answers. Use `AskUserQuestion` for choices. Every question has a recommended default; "use defaults" or "you decide" is a valid answer for any or all of them: apply the defaults (see the schema reference) and list what you applied.
 
 1. **Confirm what you detected.** Framework, source directory, the architecture pattern the folders suggest, state libraries in `package.json`. Ask the user to confirm or correct each.
 2. **Architecture pattern(s) to enforce.** Feature-based, Atomic Design (UI layer), Feature-Sliced Design, domain-driven modules, route-based, or a hybrid. Explain what the guard will enforce for the choice (see [references/decisions-schema.md](references/decisions-schema.md)).
 3. **State tools per category.** Server, URL, forms, shared client, flows. For each chosen tool, ask which alternatives are forbidden (for example Zustand chosen: forbid `redux`, `@reduxjs/toolkit`, `mobx`). Offer the default list and let the user edit it.
-4. **Design-system rules.** Where are the tokens and the generated Tailwind CSS? Are raw colors forbidden (default yes)? Are arbitrary Tailwind values forbidden (default warn)? Are default Tailwind palette classes forbidden (default yes when a design system exists)? Which paths are protected as generated?
+4. **Design-system rules.** Does the project have a design system? If not, that is fine: ask whether to create one (recommend yes, via `design-system-sync`, which needs no Figma file) or stay on Tailwind defaults; without one, record `styling.designSystem` as null (raw colors then default to allowed, since there are no tokens to use instead; boundaries and forbidden imports still apply). If it does: where are the tokens and the generated Tailwind CSS? Are raw colors forbidden (default yes)? Are arbitrary Tailwind values forbidden (default warn)? Are default Tailwind palette classes forbidden (default yes)? Which paths are protected as generated?
 5. **Strictness and legacy code.** New project: errors for boundaries, forbidden imports and raw colors; warnings for accessibility heuristics and arbitrary values. Existing code with violations: use a baseline so only new violations fail, and shrink it over time. Ask which.
 6. **Which layers to install.** Default: all. Ask whether the team uses Husky, a plain `.githooks` folder, or no git hooks; which CI system; whether to add ESLint boundaries.
 7. **Who else uses this repo.** Do teammates use Claude Code? (Then the project settings should require the plugin.)

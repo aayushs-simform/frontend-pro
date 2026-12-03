@@ -14,7 +14,7 @@ plugins/frontend/
   hooks/                            hooks.json + frontend-hook.mjs (session briefing, generated-file protection, per-edit and stop checks)
   skills/
     frontend-design/                SKILL.md, references/
-    design-system-sync/             SKILL.md, scripts/ (sync-tokens.mjs, validate-ds.mjs), references/
+    design-system-sync/             SKILL.md, scripts/ (generate-tokens, install-starter, sync-tokens, validate-ds), assets/ (starter components, README template), references/
     frontend-stack-setup/           SKILL.md, references/
     frontend-quality-gates/         SKILL.md, references/
     frontend-workflow/              SKILL.md, scripts/guard.mjs, references/ (records decisions, installs enforcement)
@@ -47,6 +47,7 @@ Run `check-plugin`, `test-scripts` and `test-guard` before every commit that tou
 - Every skill that changes things starts by interviewing the user one question at a time with a recommended answer, and ends by verifying and reporting what was and was not checked. Do not remove that structure.
 - Never write package or tool versions from memory into skills or docs. Say "current stable" and tell the skill to look the version up. The only pinned numbers allowed are WCAG levels, budgets and similar standards.
 - The enforcement design: `frontend-stack-setup` and `frontend-workflow` write `.frontend/decisions.json` into the user's project; `guard.mjs` and `hooks/frontend-hook.mjs` read it. Hooks must stay silent and harmless in projects without that file, must never throw (exit 0 on internal errors), and may only block (exit 2) for rule violations or generated-file edits. A new rule needs a test in `scripts/test-guard.mjs` and a row in `references/decisions-schema.md`.
+- **No skill may require a Figma file, an existing design system or any other input the user may not have.** Every question has a recommended default, "use defaults" and "you decide" must work end to end, and the no-Figma path must stay fully supported (`generate-tokens.mjs` and the starter components; changes to them need tests in `scripts/test-scripts.mjs`).
 - Scripts in `skills/*/scripts/` are plain Node ESM with no dependencies, run from the user's project root, and must keep working on current Node LTS.
 - Do not add secrets, personal data, internal URLs or machine-specific paths.
 

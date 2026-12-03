@@ -4,6 +4,19 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+### Added
+- `design-system-sync` works without Figma. `generate-tokens.mjs` builds a complete `tokens.json` from a few brand inputs or from recommended defaults (name, brand color, neutral tint, fonts, corner style, light or light and dark themes): primitive scales, semantic tokens, type styles, spacing, radius, shadows, z-index, opacity and breakpoints, with every text, border, focus and status color chosen programmatically to meet WCAG 2.2 AA in each theme.
+- `install-starter.mjs` and starter assets: six documented components with live previews (Button, Input, Badge, Card, Toast, Tabs), a cover that sizes itself to the product name, and a README written as usage rules, all filled in from the tokens.
+- `design-system-sync` local-only mode for projects that do not want a Claude artifact.
+- Reference tables of recommended defaults: `frontend-stack-setup/references/defaults.md` and `design-system-sync/references/brand-inputs.md`.
+
+### Changed
+- `design-system-sync` bootstrap offers four sources (generate from defaults, Figma, existing code or brand guide, or none) and no longer assumes a design file.
+- `frontend-stack-setup`, `frontend-design` and `frontend-workflow` treat a design file or design system as optional, give every question a default, and accept "use defaults" or "you decide".
+- The guard allows raw colors by default when a project has no design system (boundaries and forbidden imports still apply).
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
@@ -34,6 +47,7 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 ### Added
 - Initial release with four skills: `frontend-design`, `design-system-sync`, `frontend-stack-setup` and `frontend-quality-gates`.
 
-[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/aayushs-simform/frontend-pro/releases/tag/v0.2.0

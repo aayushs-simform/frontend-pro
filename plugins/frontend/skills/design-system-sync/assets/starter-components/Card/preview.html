@@ -1,0 +1,19 @@
+<!-- @dsCard group="Display" height=250 subtitle="Item card with status and action" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; background: var(--surface-subtle); }
+  .card { max-width: 360px; display: flex; flex-direction: column; gap: 12px; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  h4 { margin: 0; font: var(--text-h4); color: var(--text-strong); }
+  .meta { font: var(--text-caption); color: var(--text-muted); }
+  .badge { padding: 2px var(--space-2); border-radius: var(--radius-pill); font: var(--text-caption-medium); background: var(--status-success-bg); color: var(--status-success-text); white-space: nowrap; }
+  .row { display: flex; justify-content: space-between; font: var(--text-body); color: var(--text); }
+  .row b { font: var(--text-label-strong); color: var(--text-strong); }
+  .btn { height: 44px; border-radius: var(--radius-md); border: 1px solid var(--action-primary); background: var(--surface); color: var(--text-link); font: var(--text-label); cursor: pointer; }
+</style>
+<div class="wrap"><div class="card">
+  <div class="head"><div><h4>Website redesign</h4><div class="meta">Updated 2 days ago</div></div><span class="badge">Active</span></div>
+  <div class="row"><span>Tasks done</span><b>18 of 24</b></div>
+  <div class="row"><span>Due date</span><b>Dec 20, 2026</b></div>
+  <button class="btn">Open project</button>
+</div></div>

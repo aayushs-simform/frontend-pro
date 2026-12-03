@@ -6,7 +6,7 @@
 Design screens, keep a design system in sync with Tailwind, set up the stack, and gate releases, each skill starting with the right questions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.3.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.4.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6b4fd3.svg)
 
 [Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Releases](#versioning-and-releases) · [Contributing](#contributing)
@@ -31,7 +31,7 @@ Frontend Pro is a Claude Code plugin that packages the practices of a senior fro
 
 - **Decide once, enforce always.** Setup records the architecture, state and design-system decisions; hooks, a guard script, git hooks and CI keep every later change in line.
 
-- **Ask first.** Requirements are clarified one question at a time, with a recommended answer for each, before any file is written.
+- **Ask first, with defaults.** Requirements are clarified one question at a time, with a recommended answer for each, before any file is written. "Use defaults" or "you decide" is always a valid answer, and nothing requires a design file.
 - **Respect what exists.** Your design system, framework, package manager and conventions win over the plugin's defaults.
 - **Evidence over claims.** Skills run type checks, builds, validators and audits, and say plainly what could not be verified.
 - **Nothing hidden.** No commits, pushes or publishes without your say.
@@ -85,16 +85,20 @@ Keeps a design system identical in three places and regenerates Tailwind from it
 
 ```mermaid
 flowchart LR
-  F[Figma or brand source] -->|bootstrap| A[Claude design-system artifact]
+  F[Figma, brand guide,<br/>or a few answers] -->|bootstrap| A[Claude design-system artifact]
   A <-->|read / publish| M[design-system/ in your repo]
   M -->|tokens.json| T[Tailwind v4 theme<br/>design-tokens.generated.css]
   T --> U[bg-*, text-*, rounded-*, shadow-*, text-h1 ...]
 ```
 
-It grills the change first (why, blast radius, naming, values, states, accessibility, responsive), then edits, publishes to the artifact, mirrors the generated files back, regenerates Tailwind and verifies: unique token names, resolving aliases, WCAG contrast pairs and well-formed component previews. Includes two dependency-free Node scripts you copy into your project:
+**No Figma file is needed.** With no design source it asks a few brand questions, each with a recommended default (name, brand color, fonts, corner style, dark mode), or accepts "use defaults", and generates a complete design system: primitive color scales, semantic tokens, type styles, spacing, radius, shadows, breakpoints, six documented starter components with live previews, a cover and a README. Every text, border, focus and status color is chosen programmatically to meet WCAG 2.2 AA in every theme. A Figma file, existing styles or a brand guide are used instead when you have them, and the Claude artifact is optional (the repo folder can be the only home).
+
+It grills each later change first (why, blast radius, naming, values, states, accessibility, responsive), then edits, publishes to the artifact, mirrors the generated files back, regenerates Tailwind and verifies: unique token names, resolving aliases, WCAG contrast pairs and well-formed component previews. Includes dependency-free Node scripts you copy into your project:
 
 | Script | Purpose |
 | --- | --- |
+| `generate-tokens.mjs` | Builds `tokens.json` from a few brand inputs or defaults, with contrast-safe colors for light and optional dark themes |
+| `install-starter.mjs` | Installs the starter components, cover and README, filled from the tokens |
 | `sync-tokens.mjs` | Generates Tailwind v4 `@theme`, type utilities and theme overrides from `tokens.json`; `--check` for CI, `--watch` for development |
 | `validate-ds.mjs` | Validates names, aliases, contrast and previews; exits non-zero on errors |
 
@@ -164,7 +168,7 @@ A typical order for a new product:
 
 1. **`frontend-stack-setup`**: decide and scaffold the foundation (it hands off to `frontend-workflow`).
 2. **`frontend-workflow`**: record the decisions and install enforcement.
-3. **`design-system-sync`**: bootstrap tokens from Figma or a brand guide and generate Tailwind.
+3. **`design-system-sync`**: bootstrap tokens from Figma, a brand guide or just defaults (no design file needed) and generate Tailwind.
 4. **`frontend-design`**: build screens from the design system and the decisions.
 5. **`frontend-quality-gates`**: audit and install CI gates before release.
 
@@ -217,6 +221,8 @@ plugins/frontend/
 
 ## FAQ
 
+**Do I need a Figma file or a design system?** No. Say "use defaults" or answer a few brand questions and `design-system-sync` generates a complete, accessible design system; or stay on plain Tailwind. A design file is used only if you have one.
+
 **Does it work with my existing project?** Yes. Skills detect your framework, package manager, design system and conventions and follow them; they only fill gaps you approve.
 
 **Which Tailwind version does it target?** Tailwind CSS v4 (CSS-first `@theme`). The bundled script targets v4; for v3 the skill says so and adapts the output by hand until a v3 mode exists (see the roadmap).
@@ -250,6 +256,7 @@ Please do not add version numbers copied from memory to docs or configs; referen
 ## Roadmap
 
 - Tailwind v3 output mode for `sync-tokens.mjs`
+- More starter components (Select, Checkbox, Modal, Table, Tooltip) in the no-Figma path
 - Guided dark-theme authoring in `design-system-sync` (the generator already emits `[data-theme]` overrides for extra themes)
 - Additional framework references (SvelteKit, Angular)
 - Guard rules for Vue and Svelte template syntax beyond the current heuristics

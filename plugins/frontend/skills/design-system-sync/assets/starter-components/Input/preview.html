@@ -1,0 +1,21 @@
+<!-- @dsCard group="Forms" height=300 subtitle="Default, focus, error, disabled" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 24px; background: var(--surface); }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  label { font: var(--text-caption-medium); color: var(--text-muted); }
+  label b { color: var(--text-error); font-weight: 500; }
+  input { height: 44px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-strong); font: var(--text-body); }
+  input::placeholder { color: var(--text-muted); }
+  input:focus, input.f { outline: 2px solid var(--border-focus); outline-offset: 0; border-color: var(--border-focus); }
+  input.e { border-color: var(--status-error-border); }
+  input:disabled { background: var(--surface-subtle); color: var(--text-disabled); border-color: var(--border); }
+  .hint { font: var(--text-caption); color: var(--text-muted); }
+  .hint.e { color: var(--text-error); }
+</style>
+<div class="wrap">
+  <div class="field"><label for="a">Project name <b>*</b></label><input id="a" placeholder="Website redesign"><span class="hint">Shown to everyone on the team.</span></div>
+  <div class="field"><label for="b">Owner email</label><input id="b" class="f" value="sam@example.com"><span class="hint">We send the weekly summary here.</span></div>
+  <div class="field"><label for="c">Budget <b>*</b></label><input id="c" class="e" value="abc" aria-invalid="true"><span class="hint e">Enter a number, for example 5000.</span></div>
+  <div class="field"><label for="d">Workspace</label><input id="d" value="Acme" disabled><span class="hint">Only admins can change this.</span></div>
+</div>

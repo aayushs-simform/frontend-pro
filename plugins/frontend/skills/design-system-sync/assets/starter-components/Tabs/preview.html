@@ -1,0 +1,16 @@
+<!-- @dsCard group="Navigation" height=130 subtitle="Selected, default, with count" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 24px 20px; background: var(--surface); }
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 var(--space-4); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--text-muted); font: var(--text-label); cursor: pointer; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--text-link); border-bottom-color: var(--action-primary); }
+  .tab:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+  .n { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-brand); color: var(--text-link); font: var(--text-caption-medium); }
+</style>
+<div class="wrap"><div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true">Overview</button>
+  <button class="tab" role="tab" aria-selected="false">Tasks <span class="n">12</span></button>
+  <button class="tab" role="tab" aria-selected="false">Files</button>
+  <button class="tab" role="tab" aria-selected="false">Settings</button>
+</div></div>

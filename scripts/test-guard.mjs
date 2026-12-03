@@ -153,13 +153,25 @@ test('hybrid patterns apply every pattern', () => {
   eq(check(h, ['src/components/atoms/A.tsx']).issues.length, 2);
 });
 test('baseline accepts known issues and still fails new ones', () => {
-  const b = project({ architecture: { patterns: ['feature-based'] }, styling: { tailwind: true } }, { 'src/ui/Old.tsx': 'export const A = () => <div className="bg-[#ff0000]" />;\n' }, { tokens: false });
+  const b = project({ architecture: { patterns: ['feature-based'] }, styling: { tailwind: true, allowRawColors: false } }, { 'src/ui/Old.tsx': 'export const A = () => <div className="bg-[#ff0000]" />;\n' }, { tokens: false });
   const run = (...a) => spawnSync(process.execPath, [guardPath, ...a], { cwd: b.dir, encoding: 'utf8' });
   eq(run('--all', '--no-drift').status, 1, 'fails before baseline');
   eq(run('--all', '--no-drift', '--update-baseline').status, 0, 'writes baseline');
   eq(run('--all', '--no-drift').status, 0, 'passes with baseline');
   b.write('src/ui/New.tsx', 'export const A = () => <div className="text-[#00ff00]" />;\n');
   eq(run('--all', '--no-drift').status, 1, 'new violation fails');
+});
+test('no design system: raw colors are allowed by default, boundaries and forbidden imports still apply', () => {
+  const n = project({ architecture: { patterns: ['feature-based'] }, forbiddenImports: ['redux'] }, {
+    'src/ui/Raw.tsx': 'export const A = () => <div className="bg-[#ff0000] bg-blue-500" style={{ color: "#f00" }} />;\n',
+    'src/ui/Redux.ts': "import { createStore } from 'redux';\n",
+    'src/features/b/bad.ts': "import { x } from '@/features/a/internal';\n",
+  }, { tokens: false });
+  eq(check(n, ['src/ui/Raw.tsx']).errors.length, 0, 'raw colors and palette classes allowed without a design system');
+  eq(rulesOf(check(n, ['src/ui/Redux.ts'])).join(), 'Redux.ts:forbidden-import');
+  eq(rulesOf(check(n, ['src/features/b/bad.ts'])).join(), 'bad.ts:boundary');
+  const strict = project({ styling: { allowRawColors: false } }, { 'src/ui/Raw.tsx': 'export const A = () => <div className="bg-[#ff0000]" />;\n' }, { tokens: false });
+  ok(check(strict, ['src/ui/Raw.tsx']).errors.length === 1, 'explicit allowRawColors false still enforces');
 });
 test('CLI exits 2 without a decisions file', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guard-')); tmps.push(dir);

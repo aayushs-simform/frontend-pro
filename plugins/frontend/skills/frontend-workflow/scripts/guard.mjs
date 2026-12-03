@@ -62,7 +62,7 @@ export function loadDecisions(root) {
     styling: {
       tailwind: styling.tailwind ?? true,
       designSystem: styling.designSystem ?? null,
-      allowRawColors: styling.allowRawColors ?? false,
+      allowRawColors: styling.allowRawColors ?? !styling.designSystem,
       allowArbitraryValues: styling.allowArbitraryValues ?? false,
       ignore: [...(styling.ignore ?? []), ...(generatedCss ? [generatedCss] : [])],
     },
