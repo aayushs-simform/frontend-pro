@@ -4,6 +4,15 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+### Added
+- Design-first workflow in `frontend-design`: every design or UI task is created and previewed in Claude Design first (mobile, tablet and desktop artboards for each screen, plus loading, empty and error states), then stops for the user's explicit approval before any implementation. See `references/design-first.md`.
+- Designs are stored in the repo: `design/<slug>/manifest.json` plus the artifact's `project/` files, with the approver, their words, the time and a content hash of the design.
+- `scripts/design.mjs` (`init`, `status`, `validate`, `approve`, `waive`, `revoke`, `hash`, `mirrored`): validates manifests, responsive artboards (naming and width per breakpoint, every declared state), design-system colors and fonts, spacing and radius, text contrast, accessibility (alt text, labels, icon buttons, clickable divs, touch targets) and placeholder text.
+- Design validation hooks: design files are validated after every create or edit; publishing or updating the Claude Design artifact flags the repo copy as stale and drops the approval; code in a design's scope is blocked until the design is approved and unchanged; hand-written approvals are blocked; the session cannot finish with invalid designs. New decisions section `design` (`required`, `paths`, `breakpoints`) blocks UI code that no design covers; `design.mjs waive` records a user's decision to skip.
+- `scripts/test-design.mjs` (32 tests), run in CI. Project templates add the design workflow to the CLAUDE.md block, PR template and CI.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added
@@ -60,7 +69,8 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 ### Added
 - Initial release with four skills: `frontend-design`, `design-system-sync`, `frontend-stack-setup` and `frontend-quality-gates`.
 
-[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.2.0...v0.3.0
