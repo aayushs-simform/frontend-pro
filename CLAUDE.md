@@ -19,7 +19,6 @@ plugins/frontend/
     design-system-components/       SKILL.md, scripts/shadcn-bridge.mjs, references/ (shadcn/ui and shadcn-vue setup, theme mapping, dark mode, showcase)
     frontend-quality-gates/         SKILL.md, references/
     frontend-workflow/              SKILL.md, scripts/guard.mjs, references/ (records decisions, installs enforcement)
-    frontend-workflow/              SKILL.md, scripts/guard.mjs, references/ (records decisions, installs enforcement)
 scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs, test-guard.mjs, test-design.mjs, test-shadcn.mjs
 tests/fixtures/                     sample design-system tokens used by test-scripts.mjs
 .github/                            CI, release workflow, templates, dependabot
