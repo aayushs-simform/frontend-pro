@@ -11,6 +11,7 @@ Produce UI that a team can ship: correct in every state, on every viewport, for 
 
 Before asking or designing, look (do not ask what the repo answers):
 
+- **`.frontend/decisions.json`**: if present it is binding. It records the framework, architecture pattern, state tools, forbidden libraries and design-system rules, and the plugin hooks and `scripts/guard.mjs` enforce it. Read it first and follow it. If the project is a frontend project without it, tell the user and offer `frontend-workflow` before building.
 - Design system: `design-system/` (tokens, component READMEs and previews), `design-system.config.json`, Tailwind theme or CSS variables, a component library (`packages/ui`, `components/`), Storybook.
 - Project rules: `CLAUDE.md`, coding standards, lint config, i18n setup, routing and data-fetching conventions.
 - Stack: framework, styling approach, form and state libraries (`package.json`).
@@ -61,7 +62,7 @@ Every screen ships with all of these (see [references/ui-checklist.md](reference
 
 ## 5. Verify before you say done
 
-Run what the project provides: type check, lint, unit/component tests, build. Then check the UI itself:
+Run what the project provides: type check, lint, unit/component tests, build, and `node scripts/guard.mjs` when the project has it (it checks architecture boundaries, forbidden libraries and design-token use in the files you changed; fix every error rather than suppressing it). Then check the UI itself:
 
 - Open it (dev server or preview) and look at it at 375px, 768px and desktop widths, with long and empty content, keyboard-only, and with the browser zoomed to 200%.
 - Run an accessibility check (axe or the project's tooling) and fix findings.

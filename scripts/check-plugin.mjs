@@ -78,6 +78,22 @@ else {
   walk(skillsDir, (p) => { if (p.endsWith('.md')) mdFiles.push(p); });
 }
 
+// --- hooks ---
+const hooksPath = join(pluginDir, 'hooks/hooks.json');
+if (existsSync(hooksPath)) {
+  const hooks = readJson(hooksPath);
+  const EVENTS = new Set(['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStop', 'PreCompact', 'Notification']);
+  for (const [event, groups] of Object.entries(hooks?.hooks ?? {})) {
+    if (!EVENTS.has(event)) err(`hooks.json: unknown event "${event}"`);
+    for (const grp of groups) for (const h of grp.hooks ?? []) {
+      if (h.type !== 'command' || !h.command) { err(`hooks.json: ${event} hook needs type "command" and a command`); continue; }
+      for (const m of h.command.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^"\s]+)/g)) {
+        if (!existsSync(join(pluginDir, m[1]))) err(`hooks.json: ${event} references missing file ${m[1]}`);
+      }
+    }
+  }
+} else if (existsSync(join(pluginDir, 'hooks'))) err('hooks/ exists without hooks.json');
+
 // --- relative links in plugin and root markdown resolve ---
 for (const f of [...mdFiles, join(pluginDir, 'README.md'), join(root, 'README.md'), join(root, 'CONTRIBUTING.md'), join(root, 'CLAUDE.md')]) {
   if (!existsSync(f)) continue;

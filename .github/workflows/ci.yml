@@ -33,7 +33,9 @@ jobs:
         run: node scripts/check-plugin.mjs --base "origin/${{ github.base_ref }}"
 
       - name: Script tests
-        run: node scripts/test-scripts.mjs
+        run: |
+          node scripts/test-scripts.mjs
+          node scripts/test-guard.mjs
 
       - name: Commit messages follow Conventional Commits
         if: github.event_name == 'pull_request'

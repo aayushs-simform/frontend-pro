@@ -67,10 +67,11 @@ const PAIRS = [
 // Colors that come straight from the Figma file and are known to miss; they must carry a word or icon.
 const cfg = (() => { try { return JSON.parse(readFileSync(resolve(root, 'design-system.config.json'), 'utf8')); } catch { return {}; } })();
 const KNOWN = new Set(cfg.knownContrastExceptions ?? []); // e.g. ["status-warning-border|surface"]
+const skipped = new Set();
 for (const th of themes) {
   for (const [fg, bg, min] of PAIRS) {
     const a = resolveColor(fg, th), b = resolveColor(bg, th);
-    if (!a || !b) { warnings.push(`contrast pair skipped (token missing): ${fg} on ${bg}`); continue; }
+    if (!a || !b) { skipped.add(!a ? fg : bg); continue; }
     const r = ratio(a, b);
     if (r < min) {
       const msg = `[${th}] ${fg} on ${bg} is ${r.toFixed(2)}:1, needs ${min}:1`;
@@ -78,6 +79,8 @@ for (const th of themes) {
     }
   }
 }
+
+if (skipped.size) warnings.push(`contrast checks skipped for pairs using tokens this design system does not define: ${[...skipped].sort().join(', ')}`);
 
 // --- components ---
 const VOID = new Set(['link', 'meta', 'input', 'br', 'img', 'path', 'circle', 'rect', 'use', 'hr']);

@@ -1,6 +1,6 @@
 ---
 name: frontend-stack-setup
-description: Set up or audit the tech stack of a production-grade frontend: choose the framework and tooling by interview, scaffold the project, and wire TypeScript, lint, format, tests, env validation, API layer, error monitoring, git hooks, CI and a Tailwind plus design-system pipeline. Use when starting a new frontend, adding a missing foundation to an existing one (tests, CI, lint, env, monitoring), choosing React vs Next.js vs Vue, setting up a pnpm or Turborepo workspace, or when asked for a "production setup" or "boilerplate". Not for building screens (frontend-design).
+description: Set up or audit the tech stack of a production-grade frontend: choose the framework and tooling by interview, scaffold the project, and wire TypeScript, lint, format, tests, env validation, API layer, error monitoring, git hooks, CI and a Tailwind plus design-system pipeline, then hands off to frontend-workflow to enforce the decisions. Use when starting a new frontend, adding a missing foundation to an existing one (tests, CI, lint, env, monitoring), choosing React vs Next.js vs Vue, setting up a pnpm or Turborepo workspace, or when asked for a "production setup" or "boilerplate". Not for building screens (frontend-design).
 ---
 
 # Frontend stack setup
@@ -52,6 +52,8 @@ Follow the chosen reference file, plus the baseline in [references/tooling-basel
 13. Security: CSP and security headers, dependency audit, no `dangerouslySetInnerHTML` without sanitizing, token storage decision.
 14. Docs: `README.md` (setup, scripts, structure, conventions, release), `CONTRIBUTING.md` or `CLAUDE.md` with the rules an agent must follow, including the chosen architecture pattern (folder map and import rules) and the state-management rules (which tool owns which category, where server data may not be copied).
 
+15. **Install enforcement.** Run the `frontend-workflow` skill, reusing the interview answers (framework, architecture pattern, state tools, design-system rules). It records `.frontend/decisions.json` and installs the guard script, Claude hooks, `CLAUDE.md` rules, git hook and CI check so every later change follows what was decided here. A stack is not finished until this is done or the user declines it.
+
 Create files with Write/Edit, install with the project's package manager, and keep every config small and commented where a choice is non-obvious. Do not leave placeholder values that look real.
 
 ## 4. Verify the foundation
@@ -67,7 +69,7 @@ Also start the dev server and load the app once if you can (Browser pane or `cur
 
 ## 5. Report
 
-Give the stack table (final, with architecture pattern and state choices), the folder map, scripts available, what was verified, what is left for the team (secrets, hosting accounts, DNS, Sentry DSN, branch protection), and risks or assumptions. Do not commit or push unless asked. Offer `frontend-quality-gates` for a release readiness review and `design-system-sync` if a design source exists.
+Give the stack table (final, with architecture pattern and state choices), the folder map, scripts available, what was verified, what is left for the team (secrets, hosting accounts, DNS, Sentry DSN, branch protection), and risks or assumptions. Do not commit or push unless asked. Say whether enforcement was installed (and what is left for the team). Offer `frontend-quality-gates` for a release readiness review and `design-system-sync` if a design source exists.
 
 ## Principles
 

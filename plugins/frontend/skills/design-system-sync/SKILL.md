@@ -19,7 +19,7 @@ Do not skip step 1: a change nobody has examined becomes a token nobody uses.
 
 ## 0. Detect the situation
 
-Read `design-system.config.json` in the project root. If it exists it holds:
+If `.frontend/decisions.json` exists, its `styling.designSystem` block (`tokens`, `generatedCss`) gives the paths and the plugin hooks protect the generated files and re-sync Tailwind when `tokens.json` is edited. Then read `design-system.config.json` in the project root. If it exists it holds:
 
 ```json
 {
@@ -43,7 +43,7 @@ Grill: where do the tokens come from (a Figma file URL, an existing codebase's s
 
 1. Create the artifact: `Artifact` action `quickstart` with `intent: "other"` and `design_systems: false`, then publish with the Design System `type_url` it lists, a `title`, `auto_open: "after_first_write"`, no files. Record the returned URL in `design-system.config.json`.
 2. Build the content from the real source following [references/artifact-protocol.md](references/artifact-protocol.md) (tokens exact from source, README as usage rules, one preview per component, a cover). With Figma: read the Style Guide and component pages with the Figma tools (`get_metadata`, `get_design_context` with `forceCode`, `get_screenshot`); take values from code output, never from screenshots; copy logos as files.
-3. Copy [scripts/sync-tokens.mjs](scripts/sync-tokens.mjs) and [scripts/validate-ds.mjs](scripts/validate-ds.mjs) into the project's `scripts/`, add the package scripts below, import the generated CSS after `@import "tailwindcss";`, and continue at step 6.
+3. If the project uses `frontend-workflow`, add `styling.designSystem` (`tokens`, `generatedCss`) to `.frontend/decisions.json`; if it does not, offer it so the Tailwind theme becomes write-protected and checked. Copy [scripts/sync-tokens.mjs](scripts/sync-tokens.mjs) and [scripts/validate-ds.mjs](scripts/validate-ds.mjs) into the project's `scripts/`, add the package scripts below, import the generated CSS after `@import "tailwindcss";`, and continue at step 6.
 
 ```json
 "ds:sync": "node scripts/sync-tokens.mjs",
@@ -106,6 +106,7 @@ After publishing, the page regenerates `tokens.css`, `api/**`, `manifest.json`. 
 node scripts/sync-tokens.mjs     # or pnpm ds:sync: regenerate the Tailwind CSS from tokens.json
 node scripts/validate-ds.mjs     # names unique, aliases resolve, contrast pairs, previews well formed
 node scripts/sync-tokens.mjs --check
+node scripts/guard.mjs            # when the project has frontend-workflow: also checks drift and token use in changed files
 <project build command>          # Tailwind accepts the theme and utilities compile
 ```
 

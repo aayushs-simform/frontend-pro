@@ -6,7 +6,7 @@
 Design screens, keep a design system in sync with Tailwind, set up the stack, and gate releases, each skill starting with the right questions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.3.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6b4fd3.svg)
 
 [Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Releases](#versioning-and-releases) · [Contributing](#contributing)
@@ -17,7 +17,7 @@ Design screens, keep a design system in sync with Tailwind, set up the stack, an
 
 ## Overview
 
-Frontend Pro is a Claude Code plugin that packages the practices of a senior frontend team into four skills. Each one interviews you about requirements before it touches code, works inside your existing conventions, and ends by verifying its own work and reporting what was and was not checked.
+Frontend Pro is a Claude Code plugin that packages the practices of a senior frontend team into five skills and a set of hooks that keep a project on the path it chose. Each one interviews you about requirements before it touches code, works inside your existing conventions, and ends by verifying its own work and reporting what was and was not checked.
 
 | You want to | Skill |
 | --- | --- |
@@ -25,8 +25,11 @@ Frontend Pro is a Claude Code plugin that packages the practices of a senior fro
 | Create, change or sync a design system with Tailwind | [`design-system-sync`](#design-system-sync) |
 | Start or harden a frontend project (framework, architecture, state, tooling, CI) | [`frontend-stack-setup`](#frontend-stack-setup) |
 | Check production readiness and add CI gates | [`frontend-quality-gates`](#frontend-quality-gates) |
+| Record the project's decisions and enforce them on every later change | [`frontend-workflow`](#frontend-workflow) and the [hooks](#enforcement-hooks) |
 
 ### Principles
+
+- **Decide once, enforce always.** Setup records the architecture, state and design-system decisions; hooks, a guard script, git hooks and CI keep every later change in line.
 
 - **Ask first.** Requirements are clarified one question at a time, with a recommended answer for each, before any file is written.
 - **Respect what exists.** Your design system, framework, package manager and conventions win over the plugin's defaults.
@@ -126,14 +129,44 @@ Findings are reported with severity and evidence (file and line, command output)
 
 > "Is this production ready? Audit it and add CI gates."
 
+### frontend-workflow
+
+Turns the decisions made during setup into enforcement. It records `.frontend/decisions.json` (framework, architecture pattern or hybrid, state tools per category, forbidden libraries, design-system rules) and installs independent layers so later changes by anyone, including future Claude sessions, follow it:
+
+| Layer | Enforces |
+| --- | --- |
+| Plugin hooks | Briefs Claude on the decisions every session, blocks edits to generated files, checks each edit, re-syncs Tailwind when tokens change, and refuses to finish while changed files break the rules |
+| Project `CLAUDE.md` block and `.claude/settings.json` | The required workflow in words, and a prompt for teammates to install this plugin |
+| `scripts/guard.mjs` | Architecture boundaries for the chosen pattern, forbidden libraries, raw colors and non-token Tailwind classes, accessibility heuristics, Tailwind drift; works without Claude |
+| Git hook, CI job, PR template | Blocks violating commits and merges |
+| Optional ESLint boundaries or Steiger | The same architecture rules at typing time |
+
+Legacy code is handled with a baseline: only new violations fail. Changing a decision goes through the skill, which updates the record, the docs and the code together.
+
+> "Lock in our architecture and state decisions so future changes follow them."
+
+## Enforcement hooks
+
+The plugin ships hooks that activate only in projects that have a `.frontend/decisions.json`:
+
+| Event | Behavior |
+| --- | --- |
+| Session start | Injects the project's decisions and the required workflow; in an ungoverned frontend project, offers to run `frontend-workflow` |
+| Before an edit | Blocks hand-edits to generated files (the Tailwind theme, design-system exports) |
+| After an edit | Checks the file against the decisions and returns violations to Claude to fix; regenerates Tailwind when `tokens.json` was edited |
+| Stop | Checks the files changed in git and asks Claude to fix errors before finishing (never loops) |
+
+Hooks are silent in other projects and never fail the session on internal errors. A deliberate exception is a `guard-ignore` comment with a reason.
+
 ## Usage
 
 A typical order for a new product:
 
-1. **`frontend-stack-setup`**: decide and scaffold the foundation.
-2. **`design-system-sync`**: bootstrap tokens from Figma or a brand guide and generate Tailwind.
-3. **`frontend-design`**: build screens from the design system.
-4. **`frontend-quality-gates`**: audit and install CI gates before release.
+1. **`frontend-stack-setup`**: decide and scaffold the foundation (it hands off to `frontend-workflow`).
+2. **`frontend-workflow`**: record the decisions and install enforcement.
+3. **`design-system-sync`**: bootstrap tokens from Figma or a brand guide and generate Tailwind.
+4. **`frontend-design`**: build screens from the design system and the decisions.
+5. **`frontend-quality-gates`**: audit and install CI gates before release.
 
 Each skill also works on its own in an existing codebase. Example prompts:
 
@@ -178,6 +211,8 @@ plugins/frontend/
     design-system-sync/                SKILL.md, scripts/, references/
     frontend-stack-setup/              SKILL.md, references/
     frontend-quality-gates/            SKILL.md, references/
+    frontend-workflow/                 SKILL.md, scripts/guard.mjs, references/
+  hooks/                               hooks.json, frontend-hook.mjs
 ```
 
 ## FAQ
@@ -217,6 +252,7 @@ Please do not add version numbers copied from memory to docs or configs; referen
 - Tailwind v3 output mode for `sync-tokens.mjs`
 - Guided dark-theme authoring in `design-system-sync` (the generator already emits `[data-theme]` overrides for extra themes)
 - Additional framework references (SvelteKit, Angular)
+- Guard rules for Vue and Svelte template syntax beyond the current heuristics
 - Storybook integration in `design-system-sync`
 - Plugin author metadata and icon
 

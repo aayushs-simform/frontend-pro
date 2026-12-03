@@ -7,6 +7,7 @@ Production-grade frontend skills for Claude Code. Each skill starts by interview
 | `frontend-design` | Design and build screens and components: brief interview, design-system first, every state, responsive, accessible. |
 | `design-system-sync` | Create or change a design system and keep three places in sync: the Claude design-system artifact, the local `design-system/` folder with previews, and the Tailwind v4 theme. Bootstraps from Figma. |
 | `frontend-stack-setup` | Choose and scaffold the stack: framework (React + Vite, Next.js, Vue), architecture pattern (feature-based, Atomic Design, Feature-Sliced Design, domain-driven, route-based, monorepo) and state management per category (TanStack Query, Zustand, Jotai, Redux Toolkit, Pinia, XState and more), plus TypeScript, lint, tests, env validation, API layer, CI, monitoring and security. |
+| `frontend-workflow` | Record the project's decisions (architecture, state, design-system rules) and install enforcement: guard script, Claude hooks, CLAUDE.md block, git hook, CI. |
 | `frontend-quality-gates` | Audit production readiness (accessibility, performance, security, quality, release) and add CI gates (Lighthouse CI, axe, bundle size, audit). |
 
 ## Install
@@ -25,9 +26,12 @@ Skills are namespaced: `/frontend:frontend-design`, `/frontend:design-system-syn
 ## Typical order for a new product
 
 1. `frontend-stack-setup`: decide and scaffold the foundation.
-2. `design-system-sync`: bootstrap tokens from Figma or a brand guide, generate Tailwind.
-3. `frontend-design`: build screens from the design system.
-4. `frontend-quality-gates`: audit and install CI gates before release.
+2. `frontend-workflow`: record the decisions and install enforcement (stack setup hands off to it).
+3. `design-system-sync`: bootstrap tokens from Figma or a brand guide, generate Tailwind.
+4. `frontend-design`: build screens from the design system and the decisions.
+5. `frontend-quality-gates`: audit and install CI gates before release.
+
+The plugin's hooks (`hooks/hooks.json`) apply in any project with a `.frontend/decisions.json`: they brief Claude on the decisions, block hand-edits to generated files, check each edit and the final result, and re-sync Tailwind when tokens change. They stay silent elsewhere.
 
 ## What the skills need
 

@@ -4,19 +4,21 @@ Guidance for Claude Code when working in this repository. Keep this file short a
 
 ## What this repo is
 
-A Claude Code **plugin marketplace** (`frontend-pro`) containing one plugin, `frontend`, made of four skills for production-grade frontend work. There is no application code and no build step; the product is Markdown skills, two Node scripts and two JSON manifests.
+A Claude Code **plugin marketplace** (`frontend-pro`) containing one plugin, `frontend`, made of five skills for production-grade frontend work and plugin hooks that enforce the decisions a project records. There is no application code and no build step; the product is Markdown skills, Node scripts, hooks and two JSON manifests.
 
 ```
 .claude-plugin/marketplace.json     marketplace manifest (lists the plugin and its version)
 plugins/frontend/
   .claude-plugin/plugin.json        plugin manifest (source of truth for the version)
   README.md  LICENSE
+  hooks/                            hooks.json + frontend-hook.mjs (session briefing, generated-file protection, per-edit and stop checks)
   skills/
     frontend-design/                SKILL.md, references/
     design-system-sync/             SKILL.md, scripts/ (sync-tokens.mjs, validate-ds.mjs), references/
     frontend-stack-setup/           SKILL.md, references/
     frontend-quality-gates/         SKILL.md, references/
-scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs
+    frontend-workflow/              SKILL.md, scripts/guard.mjs, references/ (records decisions, installs enforcement)
+scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs, test-guard.mjs
 tests/fixtures/                     sample design-system tokens used by test-scripts.mjs
 .github/                            CI, release workflow, templates, dependabot
 .githooks/                          commit-msg, pre-commit (enable with the command below)
@@ -30,12 +32,13 @@ git config core.hooksPath .githooks        # once per clone: enables commit-msg 
 node scripts/check-plugin.mjs              # manifests, versions agree, skill frontmatter, links, script syntax
 node scripts/check-plugin.mjs --base origin/main   # also fails if plugins/ changed without a version bump
 node scripts/test-scripts.mjs              # runs the design-system scripts against tests/fixtures
+node scripts/test-guard.mjs                # tests guard.mjs (every architecture pattern, design-token rules, baseline) and the hooks
 claude plugin validate plugins/frontend    # official manifest validation
 claude plugin validate .                   # marketplace validation
 node scripts/bump-version.mjs patch|minor|major    # bump every place the version lives (see Versioning)
 ```
 
-Run `check-plugin` and `test-scripts` before every commit that touches `plugins/` or `scripts/`. Do not claim a change works without running them.
+Run `check-plugin`, `test-scripts` and `test-guard` before every commit that touches `plugins/` or `scripts/`. Do not claim a change works without running them.
 
 ## Authoring rules for skills
 
@@ -43,6 +46,7 @@ Run `check-plugin` and `test-scripts` before every commit that touches `plugins/
 - Keep `SKILL.md` focused (aim for under about 1500 words). Put detail in `references/` and link to it with relative paths; every relative link must resolve (`check-plugin` enforces it).
 - Every skill that changes things starts by interviewing the user one question at a time with a recommended answer, and ends by verifying and reporting what was and was not checked. Do not remove that structure.
 - Never write package or tool versions from memory into skills or docs. Say "current stable" and tell the skill to look the version up. The only pinned numbers allowed are WCAG levels, budgets and similar standards.
+- The enforcement design: `frontend-stack-setup` and `frontend-workflow` write `.frontend/decisions.json` into the user's project; `guard.mjs` and `hooks/frontend-hook.mjs` read it. Hooks must stay silent and harmless in projects without that file, must never throw (exit 0 on internal errors), and may only block (exit 2) for rule violations or generated-file edits. A new rule needs a test in `scripts/test-guard.mjs` and a row in `references/decisions-schema.md`.
 - Scripts in `skills/*/scripts/` are plain Node ESM with no dependencies, run from the user's project root, and must keep working on current Node LTS.
 - Do not add secrets, personal data, internal URLs or machine-specific paths.
 
