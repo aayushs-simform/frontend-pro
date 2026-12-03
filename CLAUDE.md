@@ -16,9 +16,10 @@ plugins/frontend/
     frontend-design/                SKILL.md, references/
     design-system-sync/             SKILL.md, scripts/ (generate-tokens, install-starter, sync-tokens, validate-ds), assets/ (starter components, README template), references/
     frontend-stack-setup/           SKILL.md, references/
+    design-system-components/       SKILL.md, scripts/shadcn-bridge.mjs, references/ (shadcn/ui and shadcn-vue setup, theme mapping, dark mode, showcase)
     frontend-quality-gates/         SKILL.md, references/
     frontend-workflow/              SKILL.md, scripts/guard.mjs, references/ (records decisions, installs enforcement)
-scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs, test-guard.mjs
+scripts/                            repo tooling: check-plugin.mjs, bump-version.mjs, test-scripts.mjs, test-guard.mjs, test-shadcn.mjs
 tests/fixtures/                     sample design-system tokens used by test-scripts.mjs
 .github/                            CI, release workflow, templates, dependabot
 .githooks/                          commit-msg, pre-commit (enable with the command below)
@@ -32,6 +33,7 @@ git config core.hooksPath .githooks        # once per clone: enables commit-msg 
 node scripts/check-plugin.mjs              # manifests, versions agree, skill frontmatter, links, script syntax
 node scripts/check-plugin.mjs --base origin/main   # also fails if plugins/ changed without a version bump
 node scripts/test-scripts.mjs              # runs the design-system scripts against tests/fixtures
+node scripts/test-shadcn.mjs react vue next # real shadcn CLIs end to end (needs network, minutes); CI runs it as a separate job
 node scripts/test-guard.mjs                # tests guard.mjs (every architecture pattern, design-token rules, baseline) and the hooks
 claude plugin validate plugins/frontend    # official manifest validation
 claude plugin validate .                   # marketplace validation
@@ -48,6 +50,7 @@ Run `check-plugin`, `test-scripts` and `test-guard` before every commit that tou
 - Never write package or tool versions from memory into skills or docs. Say "current stable" and tell the skill to look the version up. The only pinned numbers allowed are WCAG levels, budgets and similar standards.
 - The enforcement design: `frontend-stack-setup` and `frontend-workflow` write `.frontend/decisions.json` into the user's project; `guard.mjs` and `hooks/frontend-hook.mjs` read it. Hooks must stay silent and harmless in projects without that file, must never throw (exit 0 on internal errors), and may only block (exit 2) for rule violations or generated-file edits. A new rule needs a test in `scripts/test-guard.mjs` and a row in `references/decisions-schema.md`.
 - **No skill may require a Figma file, an existing design system or any other input the user may not have.** Every question has a recommended default, "use defaults" and "you decide" must work end to end, and the no-Figma path must stay fully supported (`generate-tokens.mjs` and the starter components; changes to them need tests in `scripts/test-scripts.mjs`).
+- **Do not bundle UI component source in this plugin.** Components come from the shadcn CLIs, generated into the user's project at setup time; the plugin ships only the theme bridge (`shadcn-bridge.mjs`) and instructions. If the shadcn CLI output changes, adapt the skill and bridge and update `tests/fixtures/shadcn/*.css` (captured from real `init` runs) and `scripts/test-shadcn.mjs`.
 - Scripts in `skills/*/scripts/` are plain Node ESM with no dependencies, run from the user's project root, and must keep working on current Node LTS.
 - Do not add secrets, personal data, internal URLs or machine-specific paths.
 

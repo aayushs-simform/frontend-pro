@@ -36,6 +36,7 @@ function project(decisions, files = {}, { tokens = true, gitInit = false } = {})
 const check = (p, rels, opts = {}) => g.runGuard({ root: p.dir, files: rels.map(p.abs), drift: false, ...opts });
 const rulesOf = (res, sev) => res.issues.filter((i) => !sev || i.severity === sev).map((i) => `${i.file.split('/').pop()}:${i.rule}`);
 const DS = { designSystem: { tokens: 'design-system/tokens.json', generatedCss: 'src/styles/design-tokens.generated.css' } };
+const hook = (cwd, input) => spawnSync(process.execPath, [hookPath], { cwd, input: JSON.stringify({ cwd, ...input }), encoding: 'utf8' });
 
 // ---------- feature-based + design-system rules ----------
 const fb = project({ architecture: { patterns: ['feature-based'] }, forbiddenImports: ['redux'], styling: DS }, {
@@ -173,13 +174,89 @@ test('no design system: raw colors are allowed by default, boundaries and forbid
   const strict = project({ styling: { allowRawColors: false } }, { 'src/ui/Raw.tsx': 'export const A = () => <div className="bg-[#ff0000]" />;\n' }, { tokens: false });
   ok(check(strict, ['src/ui/Raw.tsx']).errors.length === 1, 'explicit allowRawColors false still enforces');
 });
+// ---------- component library (shadcn) ----------
+const genPath = join(plugin, 'skills/design-system-sync/scripts/generate-tokens.mjs');
+const bridgePath = join(plugin, 'skills/design-system-components/scripts/shadcn-bridge.mjs');
+const bridge = await import(pathToFileURL(bridgePath).href);
+const shadcnCss = readFileSync(join(root, 'tests/fixtures/shadcn/react-init.css'), 'utf8');
+const KIT = { path: 'src/components/ui', library: 'shadcn', framework: 'react' };
+const run = (dir, script, ...a) => spawnSync(process.execPath, [script, ...a], { cwd: dir, encoding: 'utf8' });
+
+test('shadcn: native controls in app code warn, naming shadcn components; the generated kit folder is exempt from every rule', () => {
+  const k = project({ architecture: { patterns: ['route-based'] }, ui: { kit: KIT }, styling: { tailwind: true, allowRawColors: false } }, {
+    'src/pages/Home.tsx': 'export const A = () => <div><button onClick={f}>Go</button></div>;\n',
+    'src/pages/Form.tsx': 'export const A = () => <form><input type="checkbox" /><input type="hidden" name="x" /><select /><textarea /><dialog /></form>;\n',
+    'src/components/ui/button.tsx': 'export const Button = () => <button className="bg-[#ff0000] p-[13px]" style={{ color: "#f00" }} />;\n',
+  }, { tokens: false });
+  const home = check(k, ['src/pages/Home.tsx']);
+  eq(rulesOf(home, 'warn').join(), 'Home.tsx:kit-component'); ok(home.warnings[0].message.includes('<Button>'), 'names the component');
+  eq(check(k, ['src/pages/Form.tsx']).warnings.length, 1, 'one warning per line');
+  eq(check(k, ['src/components/ui/button.tsx']).issues.length, 0, 'upstream generated code is exempt');
+  const noKit = project({ architecture: { patterns: ['route-based'] }, styling: { tailwind: false } }, { 'src/pages/Home.tsx': 'export const A = () => <button />;\n' }, { tokens: false });
+  eq(check(noKit, ['src/pages/Home.tsx']).issues.length, 0, 'no library configured, no rule');
+});
+test('component names follow the library: shadcn uses Dialog and RadioGroup, a custom kit Modal and Radio', () => {
+  const lines = { 'src/a.tsx': '<input type="checkbox" />\n', 'src/b.tsx': '<input type="radio" />\n', 'src/c.tsx': '<select></select>\n', 'src/d.tsx': '<dialog open></dialog>\n', 'src/e.tsx': '<input type="file" />\n', 'src/f.tsx': '<table></table>\n' };
+  const names = (library) => {
+    const k = project({ ui: { kit: { path: 'src/components/ui', library } }, styling: { tailwind: false } }, lines, { tokens: false });
+    return Object.fromEntries(Object.keys(lines).map((f) => [f.slice(4, 5), check(k, [f]).warnings[0]?.message ?? '']));
+  };
+  const sh = names('shadcn');
+  ok(sh.a.includes('<Checkbox>') && sh.b.includes('<RadioGroup>') && sh.c.includes('<Select>') && sh.d.includes('<Dialog>') && sh.f.includes('<Table>'), 'shadcn names');
+  eq(sh.e, '', 'file inputs are not replaced');
+  const vue = names('shadcn-vue'); ok(vue.d.includes('<Dialog>'), 'shadcn-vue names');
+  const custom = names('custom'); ok(custom.d.includes('<Modal>') && custom.b.includes('<Radio>'), 'custom kit names');
+});
+test('shadcn: tokens the theme needs are checked (kit-tokens) and a generated design system satisfies them', () => {
+  const k = project({ ui: { kit: KIT }, styling: DS });  // the fixture design system lacks several semantic tokens
+  const kt = g.runGuard({ root: k.dir, files: [], drift: true }).errors.filter((e) => e.rule === 'kit-tokens');
+  eq(kt.length, 1, 'one kit-tokens issue'); ok(kt[0].message.includes('color:text-strong') && /\+\d+ more/.test(kt[0].message), 'names the first missing tokens and counts the rest'); ok(!kt[0].message.includes('color:surface,'), 'does not list present tokens');
+  const full = project({ ui: { kit: KIT }, styling: DS }, {}, { tokens: false });
+  eq(run(full.dir, genPath, '--themes', 'light,dark').status, 0); run(full.dir, syncPath);
+  eq(g.runGuard({ root: full.dir, files: [], drift: true }).errors.filter((e) => e.rule === 'kit-tokens').length, 0, 'generated design system satisfies the theme');
+});
+test('shadcn: a missing or stale theme bridge is reported (kit-bridge) and fixed by running the bridge', () => {
+  const k = project({ ui: { kit: KIT }, styling: DS }, { 'components.json': JSON.stringify({ tailwind: { css: 'src/index.css' } }), 'src/index.css': shadcnCss }, { tokens: false });
+  eq(run(k.dir, genPath, '--themes', 'light,dark').status, 0); run(k.dir, syncPath);
+  const rules = () => g.runGuard({ root: k.dir, files: [], drift: true }).errors.map((e) => e.rule);
+  ok(rules().includes('kit-bridge'), 'missing bridge is reported');
+  const r = run(k.dir, bridgePath); eq(r.status, 0, `bridge exit (${r.stderr})`);
+  ok(!rules().includes('kit-bridge'), 'bridge applied');
+  const tp = k.abs('design-system/tokens.json');
+  writeFileSync(tp, readFileSync(tp, 'utf8').replace(/"#2563eb"/g, '"#7c3aed"'));
+  ok(rules().includes('kit-bridge'), 'a token change makes the bridge stale');
+});
+test('hook: editing tokens.json regenerates Tailwind and the shadcn bridge together', () => {
+  const k = project({ ui: { kit: KIT }, styling: DS }, { 'components.json': JSON.stringify({ tailwind: { css: 'src/index.css' } }), 'src/index.css': shadcnCss }, { tokens: false, gitInit: true });
+  run(k.dir, genPath, '--themes', 'light,dark'); run(k.dir, syncPath); run(k.dir, bridgePath);
+  const tp = k.abs('design-system/tokens.json');
+  writeFileSync(tp, readFileSync(tp, 'utf8').replace(/"#2563eb"/g, '"#7c3aed"'));
+  const r = hook(k.dir, { hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: tp } });
+  eq(r.status, 0, r.stderr);
+  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('shadcn theme bridge'), 'mentions the bridge');
+  ok(readFileSync(k.abs('src/index.css'), 'utf8').includes('--primary: #7c3aed') || readFileSync(k.abs('src/index.css'), 'utf8').includes('--primary:'), 'bridge refreshed in the CSS');
+  eq(g.runGuard({ root: k.dir, files: [], drift: true }).errors.length, 0, 'everything in sync afterwards');
+});
+test('shadcn: the theme variables in the app CSS (CLI output and bridge) are not flagged, other raw colors still are', () => {
+  const k = project({ ui: { kit: KIT }, styling: DS }, { 'components.json': JSON.stringify({ tailwind: { css: 'src/index.css' } }), 'src/index.css': shadcnCss }, { tokens: false });
+  run(k.dir, genPath, '--themes', 'light,dark'); run(k.dir, syncPath); run(k.dir, bridgePath);
+  const r = g.runGuard({ root: k.dir, files: [k.abs('src/index.css')], drift: true });
+  eq(r.errors.map((e) => `${e.rule}:${e.line}`).join(), '', 'no false positives from theme definitions');
+  writeFileSync(k.abs('src/index.css'), readFileSync(k.abs('src/index.css'), 'utf8') + '\n.promo { background: #ff0066; }\n');
+  const bad = g.runGuard({ root: k.dir, files: [k.abs('src/index.css')], drift: false });
+  eq(bad.errors.map((e) => e.rule).join(), 'raw-color', 'a raw color outside the theme definitions is still an error');
+});
+test('the guard and the bridge agree on the required tokens', () => {
+  eq([...g.SHADCN_REQUIRED.color].sort().join(), [...bridge.REQUIRED].sort().join(), 'color tokens');
+  ok(['radius-xs', 'radius-sm', 'radius-md', 'radius-lg'].every((n) => g.SHADCN_REQUIRED.radius.includes(n)), 'radius tokens');
+  ok(['elevation-1', 'elevation-2', 'elevation-3'].every((n) => g.SHADCN_REQUIRED.shadow.includes(n)), 'shadow tokens');
+});
 test('CLI exits 2 without a decisions file', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guard-')); tmps.push(dir);
   eq(spawnSync(process.execPath, [guardPath], { cwd: dir, encoding: 'utf8' }).status, 2);
 });
 
 // ---------- hooks ----------
-const hook = (cwd, input) => spawnSync(process.execPath, [hookPath], { cwd, input: JSON.stringify({ cwd, ...input }), encoding: 'utf8' });
 const hp = project({ framework: 'react-vite', architecture: { patterns: ['feature-based'] }, state: { server: 'tanstack-query', client: 'zustand' }, forbiddenImports: ['redux'], styling: DS }, {
   'src/ui/Bad.tsx': 'export const A = () => <div className="bg-[#ff0000]" />;\n',
   'src/ui/Good.tsx': 'export const A = () => <div className="bg-surface" />;\n',

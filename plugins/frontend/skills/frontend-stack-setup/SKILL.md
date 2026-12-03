@@ -42,6 +42,7 @@ Follow the chosen reference file, plus the baseline in [references/tooling-basel
 3. TypeScript `strict` plus the extra strict flags in the baseline; path alias.
 4. ESLint (flat config, type-aware), Prettier, EditorConfig.
 5. Styling: Tailwind v4, then the design-system pipeline (`design-system-sync` bootstrap) when the user wants a design system: from Figma or a brand guide if they have one, otherwise generated from defaults and a few brand inputs.
+5b. **Implement the design system in code with shadcn.** Run the `design-system-components` skill: it initializes shadcn/ui (React, Next.js) or shadcn-vue (Vue) with the official CLI in this new project, themes every component from the design tokens through a generated bridge, adds the components (all by default), wires dark mode and a `/design-system` showcase, and verifies types, build and contrast. Nothing is bundled in this plugin: the components are generated into the project at setup time. A design system that exists only as tokens and docs is not finished; this step is part of the stack, not an extra. Skip it only if the user chose plain Tailwind with no design system or another UI library, and say so in the report.
 6. Environment: validated env module (Zod), `.env.example`, no secrets in the client bundle.
 7. API layer: typed client generated from the contract, query setup, error normalization, auth interceptor.
 8. State management scaffolding for each chosen category (query client and key factories, one example store, URL-state helper, form wrapper, a state-machine example only if chosen), plus routing, layout shell, error boundaries, 404, suspense/loading conventions.
@@ -52,7 +53,7 @@ Follow the chosen reference file, plus the baseline in [references/tooling-basel
 13. Security: CSP and security headers, dependency audit, no `dangerouslySetInnerHTML` without sanitizing, token storage decision.
 14. Docs: `README.md` (setup, scripts, structure, conventions, release), `CONTRIBUTING.md` or `CLAUDE.md` with the rules an agent must follow, including the chosen architecture pattern (folder map and import rules) and the state-management rules (which tool owns which category, where server data may not be copied).
 
-15. **Install enforcement.** Run the `frontend-workflow` skill, reusing the interview answers (framework, architecture pattern, state tools, design-system rules). It records `.frontend/decisions.json` and installs the guard script, Claude hooks, `CLAUDE.md` rules, git hook and CI check so every later change follows what was decided here. A stack is not finished until this is done or the user declines it.
+15. **Install enforcement.** Run the `frontend-workflow` skill, reusing the interview answers (framework, architecture pattern, state tools, design-system rules, and the shadcn setup from step 5b). It records `.frontend/decisions.json` and installs the guard script, Claude hooks, `CLAUDE.md` rules, git hook and CI check so every later change follows what was decided here. A stack is not finished until this is done or the user declines it.
 
 Create files with Write/Edit, install with the project's package manager, and keep every config small and commented where a choice is non-obvious. Do not leave placeholder values that look real.
 
@@ -69,7 +70,7 @@ Also start the dev server and load the app once if you can (Browser pane or `cur
 
 ## 5. Report
 
-Give the stack table (final, with architecture pattern and state choices), the folder map, scripts available, what was verified, what is left for the team (secrets, hosting accounts, DNS, Sentry DSN, branch protection), and risks or assumptions. Do not commit or push unless asked. Say whether enforcement was installed (and what is left for the team). Offer `frontend-quality-gates` for a release readiness review and `design-system-sync` if a design source exists.
+Give the stack table (final, with architecture pattern and state choices), the folder map, scripts available, what was verified, what is left for the team (secrets, hosting accounts, DNS, Sentry DSN, branch protection), and risks or assumptions. Do not commit or push unless asked. Say whether the design system was implemented in code (kit location, component count, tests passing) and whether enforcement was installed (and what is left for the team). Offer `frontend-quality-gates` for a release readiness review and `design-system-sync` if a design source exists.
 
 ## Principles
 

@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=170 subtitle="Default and error" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 24px; background: var(--surface); }
+
+  label { font: var(--text-caption-medium); color: var(--text-muted); }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .hint { font: var(--text-caption); color: var(--text-muted); }
+  .hint.e { color: var(--text-error); }
+
+  select { height: 44px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-strong); font: var(--text-body); }
+  select:focus { outline: 2px solid var(--border-focus); border-color: var(--border-focus); }
+  select.e { border-color: var(--status-error-border); }
+</style>
+<div class="wrap">
+  <div class="field"><label for="a">Role</label><select id="a"><option>Member</option><option>Admin</option><option>Viewer</option></select><span class="hint">Controls what they can change.</span></div>
+  <div class="field"><label for="b">Region</label><select id="b" class="e" aria-invalid="true"><option>Select a region</option><option>Europe</option></select><span class="hint e">Choose a region to continue.</span></div>
+</div>

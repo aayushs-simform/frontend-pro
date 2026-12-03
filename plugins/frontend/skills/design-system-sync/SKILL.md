@@ -119,6 +119,7 @@ Essentials:
 - Every token has a `usage` note naming its grounds and, for text colors, a computed contrast ratio.
 - Preview line 1 is `<!-- @dsCard group="..." height=N subtitle="..." -->`; colors use `var(--token, #fallback)`; realistic content; no iframe/object/embed/noscript.
 - Change only what was agreed.
+- If the project has shadcn set up (`.frontend/decisions.json` has `ui.kit`, or `components.json` exists), a token change must keep the tokens the shadcn theme needs and must regenerate the bridge: run `node scripts/shadcn-bridge.mjs` after `sync-tokens` (the `ds:sync` script should do both; `guard` reports `kit-bridge` and `kit-tokens` otherwise). A component documented in `design-system/components/` is implemented by shadcn, not written by hand; use the `design-system-components` skill to add or update it.
 
 ## 4. Publish to the artifact
 

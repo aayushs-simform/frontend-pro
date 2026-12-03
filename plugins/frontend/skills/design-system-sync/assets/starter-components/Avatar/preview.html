@@ -1,0 +1,15 @@
+<!-- @dsCard group="Display" height=150 subtitle="Sizes and a group" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; background: var(--surface); }
+  .row { display: flex; align-items: center; gap: 16px; }
+  .av { display: inline-grid; place-items: center; border-radius: 50%; background: var(--surface-brand); color: var(--text-link); font-weight: 600; flex: none; }
+  .s { width: 32px; height: 32px; font: var(--text-caption-medium); } .m { width: 40px; height: 40px; font: var(--text-label); } .l { width: 56px; height: 56px; font: var(--text-h4); }
+  .grp { display: flex; } .grp .av { border: 2px solid var(--surface); margin-left: -10px; } .grp .av:first-child { margin-left: 0; }
+  .more { background: var(--surface-subtle); color: var(--text); }
+  .name { font: var(--text-label); color: var(--text-strong); }
+</style>
+<div class="wrap">
+  <div class="row"><span class="av s" role="img" aria-label="Sam Rivera">SR</span><span class="av m" role="img" aria-label="Alex Kim">AK</span><span class="av l" role="img" aria-label="Jo Lee">JL</span></div>
+  <div class="row"><div class="grp"><span class="av m">SR</span><span class="av m">AK</span><span class="av m">JL</span><span class="av m more">+3</span></div><span class="name">Design team</span></div>
+</div>

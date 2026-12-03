@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=230 subtitle="Default and error" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 24px; background: var(--surface); }
+
+  label { font: var(--text-caption-medium); color: var(--text-muted); }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .hint { font: var(--text-caption); color: var(--text-muted); }
+  .hint.e { color: var(--text-error); }
+
+  textarea { min-height: 96px; resize: vertical; padding: 12px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-strong); font: var(--text-body); }
+  textarea::placeholder { color: var(--text-muted); }
+  textarea:focus { outline: 2px solid var(--border-focus); border-color: var(--border-focus); }
+  textarea.e { border-color: var(--status-error-border); }
+</style>
+<div class="wrap">
+  <div class="field"><label for="a">Description</label><textarea id="a" placeholder="What is this project about?"></textarea><span class="hint">Optional. Shown on the project page.</span></div>
+  <div class="field"><label for="b">Reason</label><textarea id="b" class="e" aria-invalid="true"></textarea><span class="hint e">Enter a reason so the team can follow up.</span></div>
+</div>

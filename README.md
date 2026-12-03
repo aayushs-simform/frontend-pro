@@ -6,7 +6,7 @@
 Design screens, keep a design system in sync with Tailwind, set up the stack, and gate releases, each skill starting with the right questions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](plugins/frontend/.claude-plugin/plugin.json)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6b4fd3.svg)
 
 [Install](#installation) · [Skills](#skills) · [Usage](#usage) · [How it works](#how-it-works) · [Releases](#versioning-and-releases) · [Contributing](#contributing)
@@ -17,13 +17,14 @@ Design screens, keep a design system in sync with Tailwind, set up the stack, an
 
 ## Overview
 
-Frontend Pro is a Claude Code plugin that packages the practices of a senior frontend team into five skills and a set of hooks that keep a project on the path it chose. Each one interviews you about requirements before it touches code, works inside your existing conventions, and ends by verifying its own work and reporting what was and was not checked.
+Frontend Pro is a Claude Code plugin that packages the practices of a senior frontend team into six skills and a set of hooks that keep a project on the path it chose. Each one interviews you about requirements before it touches code, works inside your existing conventions, and ends by verifying its own work and reporting what was and was not checked.
 
 | You want to | Skill |
 | --- | --- |
 | Build or polish a screen, form, dashboard or component | [`frontend-design`](#frontend-design) |
 | Create, change or sync a design system with Tailwind | [`design-system-sync`](#design-system-sync) |
 | Start or harden a frontend project (framework, architecture, state, tooling, CI) | [`frontend-stack-setup`](#frontend-stack-setup) |
+| Implement the design system as real components (shadcn/ui, shadcn-vue) | [`design-system-components`](#design-system-components) |
 | Check production readiness and add CI gates | [`frontend-quality-gates`](#frontend-quality-gates) |
 | Record the project's decisions and enforce them on every later change | [`frontend-workflow`](#frontend-workflow) and the [hooks](#enforcement-hooks) |
 
@@ -104,6 +105,19 @@ It grills each later change first (why, blast radius, naming, values, states, ac
 
 > "Change the primary color to #1e40af and update Tailwind."
 
+### design-system-components
+
+Implements the design system **in the project's code, at creation time**, with the third-party [shadcn/ui](https://ui.shadcn.com) (React, Next.js) or [shadcn-vue](https://www.shadcn-vue.com) (Vue). Nothing is bundled in this plugin: the official CLI generates the components into the project, and a generated bridge themes them from your design tokens.
+
+1. Checks the tokens (`shadcn-bridge --dry-run`), then runs `shadcn init` non-interactively for the detected framework.
+2. Applies the bridge: shadcn's colors, radius, shadows and fonts come from your design system, in light and dark, with a WCAG contrast check of every pairing.
+3. Adds the components (all by default) and verifies the type check and production build.
+4. Wires dark mode and a `/design-system` showcase page, and records the library so the guard and hooks keep screens built from it.
+
+Verified against the real CLIs for Vite + React, Vue + Vite and Next.js. A token change regenerates both the Tailwind theme and the shadcn theme.
+
+> "Set up the component library from our design system."
+
 ### frontend-stack-setup
 
 Chooses and scaffolds a production foundation by interview. You pick, with a recommendation at each step:
@@ -166,7 +180,7 @@ Hooks are silent in other projects and never fail the session on internal errors
 
 A typical order for a new product:
 
-1. **`frontend-stack-setup`**: decide and scaffold the foundation (it hands off to `frontend-workflow`).
+1. **`frontend-stack-setup`**: decide and scaffold the foundation, including the design system as shadcn components (it hands off to `frontend-workflow`).
 2. **`frontend-workflow`**: record the decisions and install enforcement.
 3. **`design-system-sync`**: bootstrap tokens from Figma, a brand guide or just defaults (no design file needed) and generate Tailwind.
 4. **`frontend-design`**: build screens from the design system and the decisions.
@@ -214,6 +228,7 @@ plugins/frontend/
     frontend-design/                   SKILL.md, references/
     design-system-sync/                SKILL.md, scripts/, references/
     frontend-stack-setup/              SKILL.md, references/
+    design-system-components/          SKILL.md, scripts/shadcn-bridge.mjs, references/
     frontend-quality-gates/            SKILL.md, references/
     frontend-workflow/                 SKILL.md, scripts/guard.mjs, references/
   hooks/                               hooks.json, frontend-hook.mjs
@@ -222,6 +237,8 @@ plugins/frontend/
 ## FAQ
 
 **Do I need a Figma file or a design system?** No. Say "use defaults" or answer a few brand questions and `design-system-sync` generates a complete, accessible design system; or stay on plain Tailwind. A design file is used only if you have one.
+
+**Does the plugin ship its own components?** No. Components come from the maintained shadcn CLIs, generated into your project when it is set up; the plugin only adds a small, tested bridge that themes them from your design tokens.
 
 **Does it work with my existing project?** Yes. Skills detect your framework, package manager, design system and conventions and follow them; they only fill gaps you approve.
 
@@ -256,7 +273,6 @@ Please do not add version numbers copied from memory to docs or configs; referen
 ## Roadmap
 
 - Tailwind v3 output mode for `sync-tokens.mjs`
-- More starter components (Select, Checkbox, Modal, Table, Tooltip) in the no-Figma path
 - Guided dark-theme authoring in `design-system-sync` (the generator already emits `[data-theme]` overrides for extra themes)
 - Additional framework references (SvelteKit, Angular)
 - Guard rules for Vue and Svelte template syntax beyond the current heuristics

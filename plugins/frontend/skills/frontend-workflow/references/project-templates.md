@@ -14,6 +14,7 @@ Add at the end of the project's `CLAUDE.md` (create the file if missing). Regene
 - Architecture: <patterns>. <one line per pattern from the schema's rules table, for example "A feature may import another feature only through its public API (`features/<name>`); shared code never imports `features/`.">
 - State management: <server tool> for server data, <url tool> for URL state, <forms tool> for forms, <client tool> for shared client state<, flows tool for multi-step flows>. Never copy server data into a client store.
 - Do not import: <forbiddenImports>.
+- UI components: the design system is implemented with shadcn/ui (shadcn-vue on Vue) in `<ui.kit.path>/`, themed from the tokens by a generated bridge in the app CSS. Build screens from it (Button, Input, Select, Dialog, Table, Tabs, ...); never hand-roll native buttons, inputs, selects, tables or dialogs in app code. Add a missing component with the shadcn CLI (`add <name>`) and re-run `node scripts/shadcn-bridge.mjs`; never hard-code colors in components or copy component code from elsewhere. Theme changes go through `tokens.json`.
 - Design system: tokens in `<tokens>`; the Tailwind theme `<generatedCss>` is generated and must never be edited by hand. Use token classes (`bg-surface`, `text-text-muted`, `border-border-control`); never raw colors, hex values or default Tailwind palette classes.
 
 ### Required workflow
