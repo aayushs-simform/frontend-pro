@@ -1,0 +1,23 @@
+<!-- @dsCard group="Forms" height=200 subtitle="Checkbox and radio group" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; background: var(--surface); }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  legend { padding: 0; margin-bottom: 12px; font: var(--text-caption-medium); color: var(--text-muted); }
+  label { display: flex; align-items: center; gap: 8px; font: var(--text-body); color: var(--text); cursor: pointer; }
+  input { width: 20px; height: 20px; margin: 0; accent-color: var(--action-primary); }
+  input:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+  label:has(input:disabled) { color: var(--text-disabled); cursor: not-allowed; }
+</style>
+<div class="wrap">
+  <fieldset><legend>Notifications</legend>
+    <label><input type="checkbox" checked> Product updates</label>
+    <label><input type="checkbox"> Weekly summary</label>
+    <label><input type="checkbox" disabled> SMS alerts (unavailable)</label>
+  </fieldset>
+  <fieldset><legend>Plan</legend>
+    <label><input type="radio" name="p" checked> Starter</label>
+    <label><input type="radio" name="p"> Team</label>
+    <label><input type="radio" name="p" disabled> Enterprise (contact us)</label>
+  </fieldset>
+</div>

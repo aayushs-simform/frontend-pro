@@ -57,3 +57,17 @@ jobs:
             echo "::error::Remove AI attribution lines from commit messages"
             exit 1
           fi
+
+  shadcn:
+    name: shadcn flow (real CLIs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Init, add all components, bridge, type check and build (React, Vue, Next.js)
+        run: node scripts/test-shadcn.mjs

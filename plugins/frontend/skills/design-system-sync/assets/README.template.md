@@ -27,4 +27,4 @@ Line icons at 20px inside buttons and 16 to 24px elsewhere, 1.5 to 2px stroke, i
 
 ## Components
 
-Documented under `components/`: Button, Input, Badge, Card, Toast and Tabs. For anything else, build from the same tokens: `border-control` borders, `action-primary` for the selected state, `label` text.
+Documented under `components/`: Button, Input, Textarea, Select, Checkbox (with Radio), Switch, Badge, Avatar, Card, Table, Tabs, Alert, Toast, Tooltip, Modal and Skeleton. In code they are implemented with shadcn/ui (shadcn-vue on Vue), themed from these tokens (see the `design-system-components` skill). For anything else, build from the same tokens: `border-control` borders, `action-primary` for the selected state, `label` text.

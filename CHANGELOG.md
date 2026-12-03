@@ -4,6 +4,19 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- New skill `design-system-components`: implements the design system in the project at creation time with shadcn/ui (React, Next.js) or shadcn-vue (Vue) using the official CLIs, instead of shipping components in the plugin. Verified end to end against the real CLIs for Vite + React, Vue + Vite and Next.js: `init`, `add --all`, type check and production build.
+- `shadcn-bridge.mjs`: themes every shadcn component from the design tokens by appending a generated section to the app CSS: shadcn's color variables mapped to the semantic tokens per theme (light and dark), the radius and shadow scales re-pointed at the design-system tokens (the strict theme removes Tailwind's defaults that shadcn components use), the `dark:` variant switched to `data-theme`, design-system fonts restored and the preset font import removed. Idempotent; `--check` for CI and `--dry-run` to validate tokens before a project exists; verifies WCAG contrast for every shadcn foreground and background pair in every theme.
+- Starter documentation for 10 more components (Textarea, Select, Checkbox and Radio, Switch, Modal, Tooltip, Table, Avatar, Skeleton, Alert), 16 in total.
+- Guard rules for the component library: `kit-component` (hand-rolled native controls in app code, naming the shadcn component), `kit-bridge` (the generated theme must match `tokens.json`) and `kit-tokens` (the design system must keep the tokens the theme needs); the generated `components/ui` folder is exempt from design-token rules. The hook re-runs the bridge when `tokens.json` is edited and tells Claude to use the library.
+- `scripts/test-shadcn.mjs`: end-to-end test with the real shadcn CLIs, run as a separate CI job.
+
+### Changed
+- `frontend-stack-setup` now runs `design-system-components` as part of the stack (step 5b), so a new project gets the design system as real components, not only tokens and docs. Defaults updated.
+- `frontend-design` builds from the project's component library first; `design-system-sync` keeps the bridge in step with token changes.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
@@ -47,7 +60,8 @@ All notable changes to the `frontend` plugin are documented here. The format fol
 ### Added
 - Initial release with four skills: `frontend-design`, `design-system-sync`, `frontend-stack-setup` and `frontend-quality-gates`.
 
-[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/aayushs-simform/frontend-pro/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/aayushs-simform/frontend-pro/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/aayushs-simform/frontend-pro/releases/tag/v0.2.0

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Tests for the design-system scripts shipped in the plugin, run against tests/fixtures.
 //   node scripts/test-scripts.mjs
-import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -165,6 +165,102 @@ try {
     inDir(dir, 'install-starter.mjs', '--force');
     ok(readFileSync(p, 'utf8') !== 'custom readme', '--force overwrote');
     eq(inDir(fresh('gen-empty'), 'install-starter.mjs').status, 1, 'needs tokens.json');
+  });
+
+  // ---------- shadcn bridge ----------
+  const bridgePath = join(scriptsDir, '../../design-system-components/scripts/shadcn-bridge.mjs');
+  const bridge = await import(pathToFileURL(bridgePath).href);
+  const { generateTokens } = await import(pathToFileURL(join(scriptsDir, 'generate-tokens.mjs')).href);
+  const reactCss = readFileSync(join(root, 'tests/fixtures/shadcn/react-init.css'), 'utf8');
+  const vueCss = readFileSync(join(root, 'tests/fixtures/shadcn/vue-init.css'), 'utf8');
+  const br = (dir, ...a) => spawnSync(process.execPath, [bridgePath, ...a], { cwd: dir, encoding: 'utf8' });
+  const shadcnProject = (name, css = reactCss, gen = ['--themes', 'light,dark']) => {
+    const d = fresh(name);
+    inDir(d, 'generate-tokens.mjs', ...gen);
+    writeFileSync(join(d, 'components.json'), JSON.stringify({ tailwind: { css: 'src/index.css' } }));
+    mkdirSync(join(d, 'src'), { recursive: true }); writeFileSync(join(d, 'src/index.css'), css);
+    return d;
+  };
+  const varOf = (css, name, scope = ':root') => new RegExp(`${scope.replace(/[[\]"]/g, '\\$&')} \\{[^}]*--${name}: ([^;]+);`).exec(css)?.[1];
+
+  test('bridge: maps shadcn variables to the resolved semantic tokens, per theme', () => {
+    const { tokens } = generateTokens({ primary: '#2563eb', themes: 'light,dark' });
+    const b = bridge.buildBridge(tokens);
+    eq(b.problems.length, 0, b.problems.join('; '));
+    const hexOf = (name, theme) => bridge.makeResolver(tokens).color(name, theme);
+    eq(varOf(b.css, 'primary'), hexOf('action-primary', 'light'), 'light primary');
+    eq(varOf(b.css, 'background', '[data-theme="dark"]'), hexOf('surface', 'dark'), 'dark background');
+    eq(varOf(b.css, 'muted-foreground'), hexOf('text-muted', 'light'), 'muted foreground');
+    has(b.css, '@custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));');
+    ok(varOf(b.css, 'chart-1') && varOf(b.css, 'chart-5'), 'chart colors');
+    eq(bridge.buildBridge(generateTokens({ themes: 'light' }).tokens).dark, false, 'no dark block without a dark theme');
+  });
+
+  test('bridge: radius and shadow scales follow the design-system tokens', () => {
+    const { tokens } = generateTokens({ radius: 'soft' }); // 4, 8, 12, 20
+    const css = bridge.buildBridge(tokens).css;
+    has(css, '--radius-sm: 4px;'); has(css, '--radius-md: 8px;'); has(css, '--radius-lg: 12px;'); has(css, '--radius-xl: 20px;'); has(css, '--radius-2xl: 28px;');
+    has(css, '--radius: 12px;'); has(css, '--shadow-md: 0px 4px 12px'); has(css, '--breakpoint-2xl: 1536px;');
+    has(css, `--font-sans: ${tokens.type.families.sans};`);
+  });
+
+  test('bridge: every shadcn contrast pair passes for very different brand colors in both themes', () => {
+    for (const brand of ['#facc15', '#ffffff', '#000000', '#e11d48', '#16a34a', '#6b7280', '#7c3aed', '#0ea5e9']) {
+      const b = bridge.buildBridge(generateTokens({ primary: brand, themes: 'light,dark' }).tokens);
+      eq(b.problems.join('; '), '', `${brand} problems`);
+      ok(b.report.length >= 24 && b.report.every((r) => r.ok), `${brand}: ${b.report.filter((r) => !r.ok).map((r) => r.pair).join(', ')}`);
+    }
+  });
+
+  test('bridge: applies after the CLI output without touching it, is idempotent, and strips the preset font', () => {
+    const b = bridge.buildBridge(generateTokens({ themes: 'light,dark' }).tokens);
+    const tokens = generateTokens({ themes: 'light,dark' }).tokens;
+    for (const [name, css, fontLine] of [['react', reactCss, '@fontsource-variable/geist'], ['vue', vueCss, 'fonts.googleapis.com']]) {
+      const once = bridge.applyBridge(css, b.css, { fonts: bridge.tokenFonts(tokens) });
+      ok(!once.text.includes(fontLine) && once.removed.length === 1, `${name}: preset font import removed`);
+      for (const kept of ['@import "tailwindcss";', '@import "tw-animate-css";', '.dark {', '@theme inline {', '@layer base {']) has(once.text, kept);
+      ok(once.text.indexOf('ds-shadcn-bridge:begin') > once.text.indexOf('@layer base {'), `${name}: bridge comes after the CLI blocks so it wins`);
+      eq(once.text.endsWith(bridge.END + '\n'), true, `${name}: ends with the bridge`);
+      const twice = bridge.applyBridge(once.text, b.css, { fonts: bridge.tokenFonts(tokens) });
+      eq(twice.text, once.text, `${name}: idempotent`); eq(twice.removed.length, 0, `${name}: nothing more to remove`);
+    }
+  });
+
+  test('bridge: keeps a preset font import when the design system actually uses that family', () => {
+    const { tokens } = generateTokens({});
+    tokens.type.families.sans = '"Geist", system-ui, sans-serif';
+    const fonts = bridge.tokenFonts(tokens);
+    ok(fonts.has('geist'), 'family parsed from the stack');
+    eq(bridge.applyBridge(reactCss, 'X', { fonts }).removed.length, 0, 'fontsource import kept');
+    eq(bridge.applyBridge(vueCss, 'X', { fonts }).removed.length, 0, 'google fonts import kept');
+    ok(bridge.applyBridge(reactCss, 'X', { keepFont: true }).text.includes('@fontsource-variable/geist'), '--keep-font');
+    eq(bridge.stripPresetFonts('@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400");\n@import "tailwindcss";\n', new Set(['dm-sans'])).removed.length, 0, 'multi-word family names match');
+  });
+
+  test('bridge CLI: dry run needs no project, incomplete tokens exit 2, check flags drift until applied', () => {
+    const d = fresh('bridge-cli'); inDir(d, 'generate-tokens.mjs', '--themes', 'light,dark');
+    const dry = br(d, '--dry-run'); eq(dry.status, 0, dry.stderr); has(dry.stdout, '--primary'); has(dry.stdout, 'meet WCAG AA');
+    eq(br(d, '--check').status, 1, 'no components.json yet'); has(br(d, '').stderr, 'shadcn init');
+    writeFileSync(join(d, 'components.json'), JSON.stringify({ tailwind: { css: 'src/app/globals.css' } }));
+    mkdirSync(join(d, 'src/app'), { recursive: true }); writeFileSync(join(d, 'src/app/globals.css'), reactCss);
+    const chk = br(d, '--check'); eq(chk.status, 1); has(chk.stderr, 'bridge is missing or out of date');
+    const run1 = br(d); eq(run1.status, 0, run1.stderr); has(run1.stdout, 'light and dark themes'); has(run1.stdout, 'removed preset font import'); has(run1.stdout, 'shadcn add');
+    eq(br(d, '--check').status, 0, 'in sync after applying');
+    writeFileSync(join(d, 'src/app/globals.css'), readFileSync(join(d, 'src/app/globals.css'), 'utf8').replace('@import "tw-animate-css";', '@import "tw-animate-css";\n@import "@fontsource-variable/geist";'));
+    eq(br(d, '--check').status, 1, 'a re-added preset font import is drift');
+    const t = join(d, 'design-system/tokens.json'); const bad = JSON.parse(readFileSync(t, 'utf8')); bad.color.tokens = bad.color.tokens.filter((x) => x.name !== 'border-focus'); writeFileSync(t, JSON.stringify(bad));
+    const miss = br(d, '--dry-run'); eq(miss.status, 2); has(miss.stderr, 'border-focus');
+    eq(br(d).status, 2, 'applying with missing tokens is refused');
+  });
+
+  test('bridge CLI: honors --css, --tokens and design-system.config.json', () => {
+    const d = shadcnProject('bridge-config', vueCss);
+    writeFileSync(join(d, 'design-system.config.json'), JSON.stringify({ tokens: 'design-system/tokens.json' }));
+    rmSync(join(d, 'components.json'));
+    eq(br(d).status, 1, 'needs a css file');
+    const r = br(d, '--css', 'src/index.css'); eq(r.status, 0, r.stderr);
+    has(readFileSync(join(d, 'src/index.css'), 'utf8'), 'ds-shadcn-bridge:begin');
+    eq(br(d, '--css', 'src/index.css', '--tokens', 'design-system/tokens.json', '--check').status, 0);
   });
 } finally {
   rmSync(project, { recursive: true, force: true });

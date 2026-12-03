@@ -1,0 +1,13 @@
+<!-- @dsCard group="Feedback" height=130 subtitle="Above an icon button" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 56px 20px 24px; display: flex; gap: 48px; background: var(--surface); }
+  .anchor { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+  .tip { position: absolute; bottom: 100%; margin-bottom: 8px; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--black); color: var(--white); font: var(--text-caption); box-shadow: var(--elevation-2); white-space: nowrap; }
+  .btn { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--border-control); background: var(--surface); color: var(--text); display: grid; place-items: center; }
+  .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+</style>
+<div class="wrap">
+  <div class="anchor"><span class="tip" role="tooltip">Add item</span><button class="btn" aria-label="Add item"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="anchor"><span class="tip" role="tooltip">Download report</span><button class="btn" aria-label="Download report"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div>
+</div>

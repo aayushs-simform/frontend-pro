@@ -25,6 +25,8 @@ export const DECISIONS_PATH = '.frontend/decisions.json';
 export const CODE_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.vue', '.svelte', '.css', '.scss']);
 const JS_LIKE = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.vue', '.svelte']);
 const MARKUP = new Set(['.tsx', '.jsx', '.vue', '.svelte']);
+// Theme variables shadcn defines in the app CSS (its own CLI output and the generated bridge): value definitions, not usages.
+const SHADCN_VAR = /^\s*--(?:background|foreground|card|popover|primary|secondary|muted|accent|destructive|border|input|ring|radius|sidebar|chart)(?:-[a-z-]+|-\d)?\s*:/;
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.next', '.nuxt', '.svelte-kit', 'coverage', '.turbo']);
 
 // ---------- decisions ----------
@@ -57,6 +59,7 @@ export function loadDecisions(root) {
       alias: arch.alias ?? { '@/': `${srcDir}/` },
     },
     state: raw.state ?? {},
+    ui: { kit: raw.ui?.kit?.path ? { path: String(raw.ui.kit.path).replace(/\/$/, ''), framework: raw.ui.kit.framework ?? null, library: raw.ui.kit.library ?? 'shadcn' } : null },
     forbiddenImports: raw.forbiddenImports ?? [],
     protectedPaths: [...(raw.protectedPaths ?? []), ...(generatedCss ? [generatedCss] : [])],
     styling: {
@@ -69,7 +72,7 @@ export function loadDecisions(root) {
     severity: {
       'raw-color': 'error', 'inline-style-color': 'error', 'palette-class': 'error',
       boundary: 'error', 'forbidden-import': 'error', drift: 'error',
-      'arbitrary-value': 'warn', a11y: 'warn', ...(raw.severity ?? {}),
+      'arbitrary-value': 'warn', a11y: 'warn', 'kit-component': 'warn', 'kit-tokens': 'error', 'kit-bridge': 'error', ...(raw.severity ?? {}),
     },
   };
 }
@@ -157,9 +160,13 @@ export function checkFile(root, abs, d, ctx = {}) {
   const patterns = d.architecture.patterns.filter((p) => rules[p]);
   const names = ctx.tokenNames ?? tokenNames(root, d);
   const isCss = ext === '.css' || ext === '.scss';
+  const kitPath = d.ui.kit?.path;
+  const inKit = kitPath && (rel === kitPath || rel.startsWith(kitPath + '/'));
 
+  let inBridge = false;
   lines.forEach((line, i) => {
     const n = i + 1;
+    if (isCss) { if (line.includes('ds-shadcn-bridge:begin')) inBridge = true; if (inBridge) { if (line.includes('ds-shadcn-bridge:end')) inBridge = false; return; } }
     if (line.includes('guard-ignore')) return;
     const t = line.trim();
     const comment = t.startsWith('//') || t.startsWith('*') || t.startsWith('/*') || t.startsWith('<!--');
@@ -186,6 +193,8 @@ export function checkFile(root, abs, d, ctx = {}) {
       }
     }
     if (comment) return;
+    if (inKit) return; // the UI kit is upstream generated code themed through variables: no token or accessibility rules
+    if (isCss && d.ui.kit && SHADCN_VAR.test(line)) return; // shadcn theme variable definitions in the app CSS
 
     // --- design tokens ---
     if (!d.styling.allowRawColors) {
@@ -202,6 +211,20 @@ export function checkFile(root, abs, d, ctx = {}) {
       }
     }
     if (d.styling.tailwind && !d.styling.allowArbitraryValues && ARB_SPACE.test(line)) add(n, 'arbitrary-value', 'arbitrary Tailwind value; prefer the spacing, radius or type scale from the design system');
+
+    // --- use the UI kit instead of hand-rolled native controls ---
+    if (kitPath && !inKit && MARKUP.has(ext)) {
+      const hit = /<(button|select|textarea|table|dialog)\b/.exec(line) ?? (/<input\b/.test(line) && !/<input\b[^>]*\btype=["'](?:hidden|file|range|color|image)["']/.test(line) ? ['<input', 'input'] : null);
+      if (hit) {
+        const tag = hit[1];
+        const type = /\btype=["'](checkbox|radio)["']/.exec(line)?.[1];
+        const names = d.ui.kit.library === 'shadcn-vue' || d.ui.kit.library === 'shadcn'
+          ? { button: 'Button', input: type === 'checkbox' ? 'Checkbox' : type === 'radio' ? 'RadioGroup' : 'Input', select: 'Select', textarea: 'Textarea', table: 'Table', dialog: 'Dialog' }
+          : { button: 'Button', input: type === 'checkbox' ? 'Checkbox' : type === 'radio' ? 'Radio' : 'Input', select: 'Select', textarea: 'Textarea', table: 'Table', dialog: 'Modal' };
+        const use = names[tag];
+        add(n, 'kit-component', `native <${tag}> in app code; use <${use}> from the UI kit (${kitPath}) so the design system applies`);
+      }
+    }
 
     // --- accessibility quick checks ---
     if (MARKUP.has(ext)) {
@@ -226,6 +249,49 @@ export function findSyncScript(root) {
   return null;
 }
 
+// Semantic tokens the shadcn bridge maps onto shadcn's theme variables (kept in sync with shadcn-bridge.mjs by a test).
+export const SHADCN_REQUIRED = {
+  color: ['surface', 'text', 'action-primary', 'text-on-primary', 'surface-subtle', 'text-strong', 'text-muted', 'surface-brand', 'status-error-border', 'border', 'border-control', 'border-focus'],
+  radius: ['radius-xs', 'radius-sm', 'radius-md', 'radius-lg'],
+  shadow: ['elevation-1', 'elevation-2', 'elevation-3'],
+};
+
+export function checkKitTokens(root, d) {
+  const kit = d.ui.kit, ds = d.styling.designSystem;
+  if (!kit || !ds?.tokens || !existsSync(join(root, ds.tokens))) return [];
+  let req = kit.library?.startsWith('shadcn') ? SHADCN_REQUIRED : null;
+  const marker = join(root, kit.path, '.kit.json');
+  if (!req && existsSync(marker)) { try { req = JSON.parse(readFileSync(marker, 'utf8')).requiredTokens; } catch { /* ignore */ } }
+  let t;
+  try { t = JSON.parse(readFileSync(join(root, ds.tokens), 'utf8')); } catch { return []; }
+  if (!req) return [];
+  const have = {
+    color: new Set((t.color?.tokens ?? []).map((x) => x.name)), radius: new Set((t.radius?.tokens ?? []).map((x) => x.name)),
+    shadow: new Set((t.shadow?.tokens ?? []).map((x) => x.name)), zIndex: new Set((t.zIndex?.tokens ?? []).map((x) => x.name)),
+    textStyles: new Set((t.type?.groups ?? []).flatMap((g) => g.styles.map((s) => s.name))),
+  };
+  const missing = Object.entries(req).flatMap(([k, names]) => names.filter((n) => !have[k]?.has(n)).map((n) => `${k}:${n}`));
+  if (!missing.length) return [];
+  const shown = missing.slice(0, 6).join(', ') + (missing.length > 6 ? `, +${missing.length - 6} more` : '');
+  return [{ file: ds.tokens, line: 0, rule: 'kit-tokens', severity: d.severity['kit-tokens'], message: `the UI kit theme needs ${missing.length} token(s) the design system no longer defines (${shown}); restore them or update the theme mapping` }];
+}
+
+export function findBridgeScript(root) {
+  for (const c of [join(HERE, 'shadcn-bridge.mjs'), join(HERE, '../../design-system-components/scripts/shadcn-bridge.mjs'), join(root, 'scripts/shadcn-bridge.mjs')]) if (existsSync(c)) return c;
+  return null;
+}
+
+/** The shadcn theme section in the app CSS must match tokens.json (it is generated from it). */
+export function checkBridge(root, d) {
+  const kit = d.ui.kit, ds = d.styling.designSystem;
+  if (!kit?.library?.startsWith('shadcn') || !ds?.tokens || !existsSync(join(root, 'components.json'))) return [];
+  const script = findBridgeScript(root);
+  if (!script) return [];
+  const r = spawnSync(process.execPath, [script, '--check', '--tokens', ds.tokens], { cwd: root, encoding: 'utf8' });
+  if (r.status === 0 || !/bridge/i.test(r.stderr)) return [];
+  return [{ file: 'components.json', line: 0, rule: 'kit-bridge', severity: d.severity['kit-bridge'], message: 'the shadcn theme (generated from tokens.json) is missing or out of date; run node scripts/shadcn-bridge.mjs' }];
+}
+
 export function checkDrift(root, d) {
   const ds = d.styling.designSystem;
   if (!ds?.tokens) return [];
@@ -243,7 +309,15 @@ export function syncTokens(root, d) {
   const script = ds?.tokens && findSyncScript(root);
   if (!script) return null;
   const args = [script, '--tokens', ds.tokens, ...(ds.generatedCss ? ['--out', ds.generatedCss] : [])];
-  return spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) return r;
+  const bridge = d.ui.kit?.library?.startsWith('shadcn') && existsSync(join(root, 'components.json')) ? findBridgeScript(root) : null;
+  if (bridge) {
+    const b = spawnSync(process.execPath, [bridge, '--tokens', ds.tokens], { cwd: root, encoding: 'utf8' });
+    if (b.status !== 0) return b;
+    r.bridged = true;
+  }
+  return r;
 }
 
 // ---------- file selection ----------
@@ -274,7 +348,7 @@ export function runGuard({ root, files, drift = true, baseline = null, strict = 
   const ctx = { tokenNames: tokenNames(root, d) };
   let issues = [];
   for (const f of files) issues.push(...checkFile(root, f, d, ctx));
-  if (drift) issues.push(...checkDrift(root, d));
+  if (drift) issues.push(...checkDrift(root, d), ...checkKitTokens(root, d), ...checkBridge(root, d));
   const known = baseline ? loadBaseline(baseline) : new Set();
   const all = issues;
   issues = issues.filter((i) => !known.has(fingerprint(i)));

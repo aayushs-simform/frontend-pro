@@ -24,6 +24,7 @@ To try your changes: `claude --plugin-dir ./plugins/frontend`, then run the skil
    node scripts/check-plugin.mjs
    node scripts/test-scripts.mjs
    node scripts/test-guard.mjs
+   node scripts/test-shadcn.mjs react    # optional, needs network: runs the real shadcn CLI flow
    claude plugin validate plugins/frontend && claude plugin validate .
    ```
 4. **If you changed anything under `plugins/`, bump the version and add a changelog entry** (see below). CI fails otherwise.

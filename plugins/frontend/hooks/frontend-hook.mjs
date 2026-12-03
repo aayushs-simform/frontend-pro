@@ -48,7 +48,7 @@ async function main() {
     const tokensPath = d.styling.designSystem?.tokens && resolve(root, d.styling.designSystem.tokens);
     if (tokensPath && file === tokensPath) {
       const r = g.syncTokens(root, d);
-      if (r?.status === 0) notes.push(`Tailwind theme regenerated from ${d.styling.designSystem.tokens}. Run the design-system validator and review the diff of ${d.styling.designSystem.generatedCss ?? 'the generated CSS'}.`);
+      if (r?.status === 0) notes.push(`Tailwind theme${r.bridged ? ' and the shadcn theme bridge were' : ' was'} regenerated from ${d.styling.designSystem.tokens}. Run the design-system validator and review the diff of ${d.styling.designSystem.generatedCss ?? 'the generated CSS'}.`);
       else if (r) return block(`tokens file changed but the Tailwind sync failed:\n${(r.stderr || r.stdout || '').trim()}`);
     }
     const issues = g.checkFile(root, file, d);
@@ -79,6 +79,7 @@ function briefing(d) {
     state ? `- State management: ${state}. Use these tools for their category; do not copy server data into client stores.` : null,
     d.forbiddenImports.length ? `- Do not import: ${d.forbiddenImports.join(', ')}.` : null,
     ds ? `- Design system: tokens in ${ds.tokens}; Tailwind theme is generated${ds.generatedCss ? ` into ${ds.generatedCss}` : ''} and must never be hand-edited. Use token classes (bg-surface, text-text-muted, ...), never raw colors, hex values or default Tailwind palette classes.` : null,
+    d.ui.kit ? `- UI components: the design system is implemented with ${d.ui.kit.library === 'shadcn-vue' ? 'shadcn-vue' : 'shadcn/ui'} in ${d.ui.kit.path}/, themed from the design tokens through a generated bridge in the app CSS. Build screens from its components (Button, Input, Select, Dialog, Table, ...); never hand-roll native buttons, inputs, selects, tables or dialogs in app code. Add a missing component with the shadcn CLI (add <name>), never by copying code from elsewhere; do not hard-code colors in kit components. Theme changes go through tokens.json, then the bridge is regenerated.` : null,
     '- Workflow: UI screens and components go through the frontend-design skill; token, component or guideline changes go through design-system-sync; changes to architecture, state tools or these rules go through frontend-workflow (update the decisions first, then the code).',
     '- Enforcement: edits are checked after each change, generated files are write-protected, and the session cannot finish with rule violations in changed files. Run `node scripts/guard.mjs` to check manually.',
   ];

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Feedback" height=320 subtitle="Confirm dialog over a scrim" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 32px 20px; display: grid; place-items: center; background: rgba(0, 0, 0, 0.5); }
+  .dlg { position: relative; width: 100%; max-width: 440px; padding: 24px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--elevation-3); color: var(--text); }
+  h3 { margin: 0 40px 8px 0; font: var(--text-h3); color: var(--text-strong); }
+  p { margin: 0 0 24px; font: var(--text-body); }
+  .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; color: var(--text-muted); display: grid; place-items: center; cursor: pointer; }
+  .x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .acts { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+  .btn { height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-md); font: var(--text-label); cursor: pointer; }
+  .b { background: var(--surface); color: var(--text-link); border: 1px solid var(--action-primary); } .p { background: var(--action-primary); color: var(--text-on-primary); border: 1px solid var(--action-primary); }
+  .btn:focus-visible, .x:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+</style>
+<div class="wrap"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h3 id="mt">Delete this project?</h3>
+  <p>All tasks and files in it will be removed. This cannot be undone.</p>
+  <div class="acts"><button class="btn b">Keep project</button><button class="btn p">Delete project</button></div>
+</div></div>
