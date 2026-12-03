@@ -1,0 +1,24 @@
+<!-- @dsCard group="Actions" height=170 subtitle="Primary, secondary, bordered, text, icon, disabled" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--surface); color: var(--text); font: var(--text-label); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-md); border: 1px solid transparent; font: var(--text-label); cursor: pointer; }
+  .btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+  .primary { background: var(--action-primary); color: var(--text-on-primary); }
+  .primary:hover { background: var(--action-primary-hover); }
+  .primary:active { background: var(--action-primary-pressed); }
+  .secondary { background: var(--action-secondary); color: var(--text-on-primary); }
+  .bordered { background: var(--surface); border-color: var(--action-primary); color: var(--text-link); }
+  .text { background: none; color: var(--text); }
+  .icon { width: 44px; padding: 0; border-radius: var(--radius-pill); background: var(--action-primary); color: var(--text-on-primary); }
+  .icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .btn:disabled { background: var(--action-primary-disabled); color: var(--text-disabled); cursor: not-allowed; }
+</style>
+<div class="wrap">
+  <button class="btn primary">Create project</button>
+  <button class="btn secondary">Invite team</button>
+  <button class="btn bordered">View details</button>
+  <button class="btn text">Cancel</button>
+  <button class="btn icon" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="btn primary" disabled>Saving</button>
+</div>

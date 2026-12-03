@@ -1,6 +1,6 @@
 ---
 name: frontend-stack-setup
-description: Set up or audit the tech stack of a production-grade frontend: choose the framework and tooling by interview, scaffold the project, and wire TypeScript, lint, format, tests, env validation, API layer, error monitoring, git hooks, CI and a Tailwind plus design-system pipeline, then hands off to frontend-workflow to enforce the decisions. Use when starting a new frontend, adding a missing foundation to an existing one (tests, CI, lint, env, monitoring), choosing React vs Next.js vs Vue, setting up a pnpm or Turborepo workspace, or when asked for a "production setup" or "boilerplate". Not for building screens (frontend-design).
+description: Set up or audit the tech stack of a production-grade frontend: choose the framework and tooling by interview, scaffold the project, and wire TypeScript, lint, format, tests, env validation, API layer, error monitoring, git hooks, CI and a Tailwind plus design-system pipeline (Figma optional), then hands off to frontend-workflow to enforce the decisions. Use when starting a new frontend, adding a missing foundation to an existing one (tests, CI, lint, env, monitoring), choosing React vs Next.js vs Vue, setting up a pnpm or Turborepo workspace, or when asked for a "production setup" or "boilerplate". Not for building screens (frontend-design).
 ---
 
 # Frontend stack setup
@@ -13,7 +13,7 @@ Inspect the current folder: `package.json`, lockfiles (`pnpm-lock.yaml`, `packag
 
 ## 2. Grill the requirements
 
-One question at a time with a recommended answer (use `AskUserQuestion` for choices). Skip what step 1 answered. Full bank in [references/requirements.md](references/requirements.md). Cover:
+One question at a time with a recommended answer (use `AskUserQuestion` for choices). Skip what step 1 answered. Full bank in [references/requirements.md](references/requirements.md). **Every question has a default** in [references/defaults.md](references/defaults.md): if the user says "use defaults" or "you decide", apply the defaults for everything remaining and show what you applied. No design file, Figma link or existing design system is required for anything below. Cover:
 
 1. **Product shape.** Authenticated app or dashboard, marketing/content site, e-commerce, or hybrid? SEO or SSR needed? Public pages versus behind a login?
 2. **Framework.** Recommend from the answer above:
@@ -25,7 +25,7 @@ One question at a time with a recommended answer (use `AskUserQuestion` for choi
 4. **Architecture and design pattern.** Present the options from [references/architecture-patterns.md](references/architecture-patterns.md) as a choice (use `AskUserQuestion`, at most four options at a time, with the recommended one first): **feature-based (modular)**, **Atomic Design for the UI layer**, **Feature-Sliced Design**, **domain-driven modules**, **route-based**, and the add-ons (container/presentational via hooks, monorepo, micro-frontends only with a real organizational reason). Base the recommendation on team size, product size, lifespan and whether a design system exists, say why, and allow a hybrid (for example feature-based with atomic levels in `components/`). Also ask the component-level conventions: variants approach (`cva` or unions), headless primitives, and whether to enforce boundaries by lint.
 5. **State management.** Classify the state first (server, URL, form, local, shared client, complex flows, persisted, real-time) using [references/state-management.md](references/state-management.md), then offer the choice for each category that applies, recommended first. Typical set: TanStack Query (or RTK Query, SWR, Apollo) for server state, router search params for URL state, React Hook Form or VeeValidate with Zod for forms, and one shared client store: **Zustand** (default), **Jotai**, **Redux Toolkit**, **Context**, **Pinia** (Vue), **XState** for flows. Ask whether the team already uses one; follow it unless it is being retired.
 6. **Backend contract.** REST with OpenAPI, GraphQL, tRPC? Is a spec available to generate types from? Auth method (cookie session, OAuth/OIDC, JWT) and where tokens live.
-7. **Styling and design system.** Tailwind v4? An existing design system or Figma? (Then use `design-system-sync`.) Component primitives (Radix/shadcn, Headless UI, MUI, in-house)? Dark mode, i18n, RTL?
+7. **Styling and design system.** Tailwind v4 (default)? Design source: an existing design system, a Figma file, a brand guide or colors, or **none (fine)**. With none, offer to generate a complete default design system with `design-system-sync` (recommended: tokens, contrast-safe colors, six documented components, no design file needed) or to stay on plain Tailwind defaults. Component primitives (Radix/shadcn, Headless UI, MUI, in-house)? Dark mode, i18n, RTL (all off by default)?
 8. **Quality bar.** Test levels (unit, component, e2e), coverage expectation, accessibility level, performance budget, browsers, analytics, feature flags.
 9. **Delivery.** Hosting (Vercel, Netlify, Azure Static Web Apps, S3/CloudFront, containers), environments (dev, stage, prod), CI system (GitHub Actions, Azure Pipelines, GitLab), preview deployments, release process.
 10. **Observability and compliance.** Error monitoring (Sentry), logging, analytics, privacy/consent, CSP, secrets handling.
@@ -41,7 +41,7 @@ Follow the chosen reference file, plus the baseline in [references/tooling-basel
 2. Project skeleton and folder structure **for the chosen architecture pattern** (use its layout from `architecture-patterns.md`, adapted to the framework file in `react-vite.md`, `nextjs.md` or `vue-vite.md`), with the import-boundary lint rules for it (`eslint-plugin-boundaries`, `steiger` for FSD, or `no-restricted-imports`) and a circular-dependency check.
 3. TypeScript `strict` plus the extra strict flags in the baseline; path alias.
 4. ESLint (flat config, type-aware), Prettier, EditorConfig.
-5. Styling: Tailwind v4, then the design-system pipeline (`design-system-sync` bootstrap) if there is a design source.
+5. Styling: Tailwind v4, then the design-system pipeline (`design-system-sync` bootstrap) when the user wants a design system: from Figma or a brand guide if they have one, otherwise generated from defaults and a few brand inputs.
 6. Environment: validated env module (Zod), `.env.example`, no secrets in the client bundle.
 7. API layer: typed client generated from the contract, query setup, error normalization, auth interceptor.
 8. State management scaffolding for each chosen category (query client and key factories, one example store, URL-state helper, form wrapper, a state-machine example only if chosen), plus routing, layout shell, error boundaries, 404, suspense/loading conventions.

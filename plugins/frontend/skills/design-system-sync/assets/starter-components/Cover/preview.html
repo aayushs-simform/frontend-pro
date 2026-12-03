@@ -1,0 +1,29 @@
+<!-- @dsCard height=288 -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  html, body { margin: 0; background: var(--surface); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--surface); }
+  svg { position: absolute; inset: 0; }
+  .txt { position: absolute; left: 40px; bottom: 36px; width: 420px; }
+  .name { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: {{NAME_SIZE}}px; line-height: 0.95; letter-spacing: -0.02em; color: var(--text-strong); }
+  .tag { margin: 12px 0 0; font: var(--text-caption); color: var(--text-muted); }
+  .b5 { fill: var(--primary-500); } .b9 { fill: var(--primary-900); } .b2 { fill: var(--primary-200); } .b05 { fill: var(--surface-brand); } .b4 { fill: var(--primary-400); }
+</style>
+<!--
+ blocks: primary-500 slab 160x240, primary-900 slab 160x240, surface-brand tall tile 88x160, primary-200 and primary-400 discs and a quarter-round
+ arrangement: staggered tall slabs bleeding off the top and bottom edges, right of x = 480 so nothing crosses the name
+ pattern: discs and a quarter-round from the radius scale; soft shapes suit a calm product UI
+ steps: 160/88 sizes (multiples of space-4), radius-md 12px on slabs
+-->
+<div class="cover">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <rect class="b5" x="520" y="-12" width="160" height="240" rx="12"/>
+    <rect class="b9" x="696" y="48" width="160" height="240" rx="12"/>
+    <rect class="b05" x="872" y="-12" width="88" height="160" rx="12"/>
+    <circle class="b2" cx="600" cy="252" r="32"/>
+    <circle class="b4" cx="776" cy="24" r="24"/>
+    <path class="b4" d="M872 288 a88 88 0 0 1 88 -88 v88 z"/>
+    <circle class="b05" cx="600" cy="84" r="32"/>
+  </svg>
+  <div class="txt"><h1 class="name">{{NAME_HTML}}</h1><p class="tag">Design system</p></div>
+</div>

@@ -33,7 +33,8 @@ Ask only what the repo and the user's message do not already answer. One questio
 - Languages, RTL, text expansion.
 
 ## Brand and visual
-- Design system to use, Figma frame or reference screen. Any new component or token needed?
+- Design system to use, and optionally a Figma frame, screenshot or reference screen (never required). Any new component or token needed?
+- If there is no design system and no reference, ask only: tone (default calm and clean), density (default comfortable), brand color (default neutral blue). Offer `design-system-sync` afterwards.
 - Tone of copy. Illustrations or imagery rules.
 
 ## Technical

@@ -1,0 +1,18 @@
+<!-- @dsCard group="Feedback" height=330 subtitle="Success, warning, error, info" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; background: var(--surface-subtle); }
+  .toast { display: flex; gap: 12px; align-items: flex-start; padding: var(--space-4); border: 1px solid; border-radius: var(--radius-md); }
+  .toast svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .t { font: var(--text-label-strong); } .m { margin-top: 2px; font: var(--text-caption); }
+  .ok { background: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-text); }
+  .warn { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning-text); }
+  .err { background: var(--status-error-bg); border-color: var(--status-error-border); color: var(--status-error-text); }
+  .info { background: var(--status-info-bg); border-color: var(--status-info-border); color: var(--status-info-text); }
+</style>
+<div class="wrap">
+  <div class="toast ok" role="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><div class="t">Project saved</div><div class="m">Your changes are live.</div></div></div>
+  <div class="toast warn" role="status"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><div><div class="t">Storage almost full</div><div class="m">You have used 92% of your plan.</div></div></div>
+  <div class="toast err" role="alert"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><div class="t">Payment failed</div><div class="m">Your card was declined. Try another card.</div></div></div>
+  <div class="toast info" role="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><div class="t">New version available</div><div class="m">Refresh to get the latest features.</div></div></div>
+</div>

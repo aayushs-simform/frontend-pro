@@ -29,9 +29,11 @@ Interview the user one question at a time. Give a recommended answer with each s
 3. **Flow.** Entry points, the happy path, exits, destructive actions, what happens after submit.
 4. **States.** Loading, empty, partial, error, offline, no permission, long text, many rows, first-time use.
 5. **Constraints.** Browsers and devices, performance budget, accessibility level (default WCAG 2.2 AA), i18n and RTL, brand rules, deadline.
-6. **Reference.** Figma frame, screenshot or an existing screen to match. If Figma is given, read the frame and its variables before designing.
+6. **Reference (optional).** A Figma frame, screenshot or an existing screen to match. If one is given, read it (for Figma, the frame and its variables) before designing. If there is none, that is fine: design from the brief, the design system's tokens and the project's existing screens. Never ask the user to produce a design file.
 
-Restate the brief and acceptance checks, and get a yes before building. If the user says "just build it", state your assumptions in one message and proceed.
+Restate the brief and acceptance checks, and get a yes before building. If the user says "just build it" or "use defaults", state your assumptions in one message and proceed. Every question above has a sensible default: user is the project's main role, layout pattern is the closest existing page, states are the full list in step 4, accessibility is WCAG 2.2 AA, viewports are 375 to 1440.
+
+**No design system and no reference?** Ask at most three visual questions, each with a default: tone (calm and clean by default; or bold, playful, serious), density (comfortable by default; or compact), and whether a brand color exists (default: a neutral blue). Build with Tailwind defaults and keep colors, radius and spacing consistent through a few named values; then offer `design-system-sync` to turn them into a real design system.
 
 ## 3. Design decisions, in this order
 

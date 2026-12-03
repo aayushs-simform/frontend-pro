@@ -1,0 +1,14 @@
+<!-- @dsCard group="Display" height=110 subtitle="Brand and status badges" -->
+<link rel="stylesheet" href="{{GOOGLE_FONTS_URL}}">
+<style>
+  .wrap { padding: 24px 20px; display: flex; flex-wrap: wrap; gap: 12px; background: var(--surface); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--space-2); border-radius: var(--radius-pill); font: var(--text-caption-medium); }
+  .brand { background: var(--surface-brand); color: var(--text-link); }
+  .ok { background: var(--status-success-bg); color: var(--status-success-text); }
+  .warn { background: var(--status-warning-bg); color: var(--status-warning-text); }
+  .err { background: var(--status-error-bg); color: var(--status-error-text); }
+  .info { background: var(--status-info-bg); color: var(--status-info-text); }
+</style>
+<div class="wrap">
+  <span class="badge brand">New</span><span class="badge ok">Active</span><span class="badge warn">Pending</span><span class="badge err">Failed</span><span class="badge info">Draft</span>
+</div>
